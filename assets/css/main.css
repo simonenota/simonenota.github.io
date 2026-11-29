@@ -44,6 +44,8 @@
 * { box-sizing: border-box; }
 /* Veil for the change between day and night (see the theme toggle script). */
 .light-veil { position: fixed; inset: 0; z-index: 1000; pointer-events: none; opacity: 0; }
+/* The afterimage: it tints what is still faintly visible through the dark veil. */
+.light-veil.afterglow { z-index: 1001; background: #8FE6CF; mix-blend-mode: color; }
 html { scroll-behavior: smooth; scroll-padding-top: 110px; }
 body {
   margin: 0;
