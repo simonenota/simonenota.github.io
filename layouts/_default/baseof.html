@@ -91,7 +91,7 @@
         clearTimeout(timer);
         var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (calm || !document.body.animate || !(window.CSS && "registerProperty" in CSS)) {
-          root.classList.remove("sky-turning");
+          root.classList.remove("sky-turning", "sky-dusk", "sky-dawn");
           apply(dark);
           return;
         }
@@ -101,9 +101,11 @@
           glow.setAttribute("aria-hidden", "true");
           document.body.appendChild(glow);
         }
-        root.classList.add("sky-turning");
+        root.classList.remove("sky-dusk", "sky-dawn");
+        void root.offsetWidth;
+        root.classList.add("sky-turning", dark ? "sky-dusk" : "sky-dawn");
         apply(dark);
-        var T = 3600;
+        var T = 3800;
         anim = glow.animate(dark ? [
           { opacity: 0, backgroundColor: "#F2C46B", transform: "translateY(0)" },
           { opacity: .55, backgroundColor: "#EE9A55", offset: .25 },
@@ -117,7 +119,7 @@
           { opacity: .45, backgroundColor: "#F7C873", offset: .72 },
           { opacity: 0, backgroundColor: "#FBE7B0", transform: "translateY(0)" }
         ], { duration: T, easing: "ease-in-out" });
-        timer = setTimeout(function () { root.classList.remove("sky-turning"); anim = null; }, T + 100);
+        timer = setTimeout(function () { root.classList.remove("sky-turning", "sky-dusk", "sky-dawn"); anim = null; }, T + 100);
       });
       sync();
     })();
