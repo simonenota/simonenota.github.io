@@ -83,5 +83,18 @@
       sync();
     })();
   </script>
+  {{- with site.Params.goatcounter }}{{ if hugo.IsProduction }}
+  {{/* Visit statistics with GoatCounter: no cookies, no personal data kept, so no
+       consent banner is needed. Opening a PDF is counted too, under the file's path. */}}
+  <script data-goatcounter="https://{{ . }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script>
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href$=".pdf"]');
+      if (!a || !window.goatcounter || !window.goatcounter.count) return;
+      var path = decodeURIComponent(new URL(a.href, location.href).pathname);
+      window.goatcounter.count({ path: path, title: (a.textContent || "").trim() || path, event: true });
+    });
+  </script>
+  {{- end }}{{ end }}
 </body>
 </html>

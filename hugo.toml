@@ -21,6 +21,10 @@ enableRobotsTXT = true
 
 [params]
   author = "Simone Nota"
+  # Visit statistics (GoatCounter, no cookies). The name chosen when signing up at
+  # goatcounter.com: the dashboard is then at https://<name>.goatcounter.com.
+  # Leave empty ("") to turn the counting off.
+  goatcounter = "simonenota"
   # Used by search engines (structured data about you). Edit freely.
   jobTitle = "Postdoctoral Researcher in Philosophy"
   email = "snota@tcd.ie"

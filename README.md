@@ -36,3 +36,7 @@ Quando modifichi un testo in inglese (pagina principale, pubblicazioni, galleria
 - Vengono ritradotti solo i testi inglesi cambiati; le correzioni fatte a mano all'italiano restano finché non cambi l'originale inglese.
 - Serve il secret `DEEPL_API_KEY` (Settings → Secrets and variables → Actions). Senza, il workflow non fa nulla.
 - `.translation-base` ricorda a quale versione inglese corrisponde l'italiano: non modificarlo a mano.
+
+## Statistiche delle visite
+
+Il sito conta le visite con [GoatCounter](https://www.goatcounter.com) (gratuito, senza cookie, nessun banner necessario). I dati si vedono su https://simonenota.goatcounter.com dopo aver fatto l'accesso. Anche le aperture dei PDF vengono contate. Il nome dell'account è impostato in `hugo.toml` alla voce `goatcounter`; lasciandolo vuoto il conteggio si spegne.
