@@ -74,11 +74,51 @@
         var dark = root.dataset.theme === "dark";
         btn.querySelector(".label").textContent = dark ? btn.dataset.toLight : btn.dataset.toDark;
       }
-      btn.addEventListener("click", function () {
-        var dark = root.dataset.theme !== "dark";
+      function apply(dark) {
         if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
         try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
         sync();
+      }
+      // The change of light is shown on a veil over the whole page. Towards night the room
+      // goes dark at once and the dark slowly turns into the night blue. Towards day a lamp
+      // comes on in two clicks and its light settles into the ivory of the page. With
+      // reduced motion the two colours only cross-fade, briefly.
+      var veil = null, anim = null, timer = 0;
+      btn.addEventListener("click", function () {
+        var dark = root.dataset.theme !== "dark";
+        if (!veil) {
+          veil = document.createElement("div");
+          veil.className = "light-veil";
+          veil.setAttribute("aria-hidden", "true");
+          document.body.appendChild(veil);
+        }
+        if (anim) anim.cancel();
+        clearTimeout(timer);
+        if (!veil.animate) { apply(dark); return; }
+        var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (calm) {
+          veil.style.background = getComputedStyle(document.body).backgroundColor;
+          apply(dark);
+          anim = veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: "ease-out" });
+        } else if (dark) {
+          veil.style.background = "#000";
+          apply(dark);
+          anim = veil.animate([{ opacity: 1 }, { opacity: 1, offset: .12 }, { opacity: 0 }],
+            { duration: 1000, easing: "ease-in-out" });
+        } else {
+          // Two clicks of the switch: a first flash that falls back, then the light holds.
+          veil.style.background = "radial-gradient(ellipse at 50% 30%, #FFFDF2 0%, #FFF3CF 60%, #FBEBC0 100%)";
+          anim = veil.animate([
+            { opacity: 0, easing: "steps(1, end)" },
+            { opacity: .95, offset: .03, easing: "ease-in" },
+            { opacity: .1, offset: .12, easing: "steps(1, end)" },
+            { opacity: 1, offset: .25 },
+            { opacity: 1, offset: .35, easing: "ease-out" },
+            { opacity: 0 }
+          ], { duration: 1100 });
+          timer = setTimeout(function () { apply(dark); }, 1100 * .25);
+        }
+        anim.onfinish = function () { anim = null; };
       });
       sync();
     })();
