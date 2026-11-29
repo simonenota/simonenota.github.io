@@ -105,6 +105,17 @@
 .sky-glow { position: fixed; inset: 0; z-index: 1000; pointer-events: none; opacity: 0;
   -webkit-mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / .55) 28%, rgb(0 0 0 / .15) 55%, transparent 80%);
   mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / .55) 28%, rgb(0 0 0 / .15) 55%, transparent 80%); }
+/* On the home page, while the portrait is in view, the light radiates from its circle
+   instead: a ring of light round the photo (which itself stays untouched), spreading out
+   at dawn and drawing back into the circle at dusk. --gx, --gy and --r (centre and radius
+   of the photo) are set by the theme toggle script. */
+@property --spread { syntax: "<number>"; inherits: false; initial-value: 1; }
+.sky-glow.from-portrait { -webkit-mask-image: radial-gradient(circle at var(--gx) var(--gy), transparent calc(var(--r) * .97), #000 var(--r), rgb(0 0 0 / .6) calc(var(--r) * (1 + .7 * var(--spread))), rgb(0 0 0 / .22) calc(var(--r) * (1 + 2.2 * var(--spread))), transparent calc(var(--r) * (1 + 4.5 * var(--spread))));
+  mask-image: radial-gradient(circle at var(--gx) var(--gy), transparent calc(var(--r) * .97), #000 var(--r), rgb(0 0 0 / .6) calc(var(--r) * (1 + .7 * var(--spread))), rgb(0 0 0 / .22) calc(var(--r) * (1 + 2.2 * var(--spread))), transparent calc(var(--r) * (1 + 4.5 * var(--spread)))); }
+.sky-glow.from-portrait.dawn { animation: ring-dawn 3.8s ease-in-out both; }
+.sky-glow.from-portrait.dusk { animation: ring-dusk 3.8s ease-in-out both; }
+@keyframes ring-dawn { from { --spread: .35; } to { --spread: 1.6; } }
+@keyframes ring-dusk { from { --spread: 1.6; } to { --spread: .35; } }
 html { scroll-behavior: smooth; scroll-padding-top: 110px; }
 body {
   margin: 0;
