@@ -74,11 +74,50 @@
         var dark = root.dataset.theme === "dark";
         btn.querySelector(".label").textContent = dark ? btn.dataset.toLight : btn.dataset.toDark;
       }
-      btn.addEventListener("click", function () {
-        var dark = root.dataset.theme !== "dark";
+      function apply(dark) {
         if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
         try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
         sync();
+      }
+      // Dawn and dusk: while the change is under way the page carries the class
+      // "sky-turning", which makes every colour of the theme fade into the other one; a glow
+      // of the horizon rises from the bottom of the window with the dawn (rose, then gold)
+      // and sinks back with the dusk (gold, then red, then violet). With reduced motion the
+      // colours change at once.
+      var glow = null, anim = null, timer = 0;
+      btn.addEventListener("click", function () {
+        var dark = root.dataset.theme !== "dark";
+        if (anim) anim.cancel();
+        clearTimeout(timer);
+        var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (calm || !document.body.animate || !(window.CSS && "registerProperty" in CSS)) {
+          root.classList.remove("sky-turning");
+          apply(dark);
+          return;
+        }
+        if (!glow) {
+          glow = document.createElement("div");
+          glow.className = "sky-glow";
+          glow.setAttribute("aria-hidden", "true");
+          document.body.appendChild(glow);
+        }
+        root.classList.add("sky-turning");
+        apply(dark);
+        var T = 3600;
+        anim = glow.animate(dark ? [
+          { opacity: 0, backgroundColor: "#F2C46B", transform: "translateY(0)" },
+          { opacity: .55, backgroundColor: "#EE9A55", offset: .25 },
+          { opacity: .6, backgroundColor: "#D9604A", offset: .45 },
+          { opacity: .45, backgroundColor: "#8E3F6E", offset: .68, transform: "translateY(12%)" },
+          { opacity: 0, backgroundColor: "#3B2C66", transform: "translateY(30%)" }
+        ] : [
+          { opacity: 0, backgroundColor: "#5B3F7A", transform: "translateY(30%)" },
+          { opacity: .45, backgroundColor: "#C25A72", offset: .25, transform: "translateY(14%)" },
+          { opacity: .6, backgroundColor: "#F08A5B", offset: .48, transform: "translateY(4%)" },
+          { opacity: .45, backgroundColor: "#F7C873", offset: .72 },
+          { opacity: 0, backgroundColor: "#FBE7B0", transform: "translateY(0)" }
+        ], { duration: T, easing: "ease-in-out" });
+        timer = setTimeout(function () { root.classList.remove("sky-turning"); anim = null; }, T + 100);
       });
       sync();
     })();
