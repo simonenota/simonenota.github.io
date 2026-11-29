@@ -79,78 +79,45 @@
         try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
         sync();
       }
-      // The change of light is shown on veils over the whole page: towards night the light
-      // goes out, towards day a lamp comes on. With reduced motion the two colours only
-      // cross-fade, briefly.
-      var veil = null, glow = null, anims = [], timer = 0;
-      function at(ms, total, frame) { frame.offset = ms / total; return frame; }
+      // Dawn and dusk: while the change is under way the page carries the class
+      // "sky-turning", which makes every colour of the theme fade into the other one; a glow
+      // of the horizon rises from the bottom of the window with the dawn (rose, then gold)
+      // and sinks back with the dusk (gold, then red, then violet). With reduced motion the
+      // colours change at once.
+      var glow = null, anim = null, timer = 0;
       btn.addEventListener("click", function () {
         var dark = root.dataset.theme !== "dark";
-        if (!veil) {
-          veil = document.createElement("div");
-          veil.className = "light-veil";
+        if (anim) anim.cancel();
+        clearTimeout(timer);
+        var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (calm || !document.body.animate || !(window.CSS && "registerProperty" in CSS)) {
+          root.classList.remove("sky-turning");
+          apply(dark);
+          return;
+        }
+        if (!glow) {
           glow = document.createElement("div");
-          glow.className = "light-veil afterglow";
-          veil.setAttribute("aria-hidden", "true");
+          glow.className = "sky-glow";
           glow.setAttribute("aria-hidden", "true");
-          document.body.appendChild(veil);
           document.body.appendChild(glow);
         }
-        anims.forEach(function (a) { a.cancel(); });
-        anims = [];
-        clearTimeout(timer);
-        if (!veil.animate) { apply(dark); return; }
-        var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (calm) {
-          veil.style.background = getComputedStyle(document.body).backgroundColor;
-          apply(dark);
-          anims.push(veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: "ease-out" }));
-        } else if (dark) {
-          // Switching the light off. For an instant it is fully dark; then, as with the eyes
-          // after a light goes out, only the outlines of what was lit are still there, faintly
-          // luminous and green-blue, the colour of an afterimage. They fade, while the eyes
-          // slowly get used to the dark and the night blue comes up.
-          var D = 2200;
-          veil.style.background = "#000";
-          apply(dark);
-          anims.push(veil.animate([
-            { opacity: 1 },
-            at(90, D, { opacity: 1, easing: "ease-out" }),
-            at(420, D, { opacity: .84 }),
-            at(900, D, { opacity: .8, easing: "cubic-bezier(.45, 0, .3, 1)" }),
-            { opacity: 0 }
-          ], { duration: D }));
-          anims.push(glow.animate([
-            { opacity: 0, easing: "steps(1, end)" },
-            at(90, D, { opacity: 1 }),
-            at(700, D, { opacity: .85, easing: "ease-in" }),
-            at(1600, D, { opacity: 0 }),
-            { opacity: 0 }
-          ], { duration: D }));
-        } else {
-          // Switching an old lamp on. A lamp does not fade in: it snaps. The first click
-          // catches for an instant, a dim orange flash of a filament still cold, and dies;
-          // a short hesitation with a nervous flicker; then the second click takes, overshoots
-          // a little, quivers once and holds, its colour warming from orange towards ivory.
-          // Then the light settles into the page.
-          var L = 1900, snap = "steps(1, end)";
-          veil.style.background = "#E9A55A";
-          anims.push(veil.animate([
-            { opacity: 0, backgroundColor: "#E9A55A", easing: snap },
-            at(30, L, { opacity: .55, backgroundColor: "#E9A55A", easing: "ease-out" }),
-            at(150, L, { opacity: 0, backgroundColor: "#E39A4E", easing: snap }),
-            at(380, L, { opacity: .22, backgroundColor: "#E39A4E", easing: "ease-out" }),
-            at(440, L, { opacity: 0, easing: snap }),
-            at(520, L, { opacity: .12, easing: "ease-out" }),
-            at(560, L, { opacity: 0, backgroundColor: "#EDB36A", easing: snap }),
-            at(640, L, { opacity: 1, backgroundColor: "#EDB36A", easing: "linear" }),
-            at(690, L, { opacity: .78, easing: "linear" }),
-            at(740, L, { opacity: 1, backgroundColor: "#F3CB8A", easing: "ease-out" }),
-            at(950, L, { opacity: 1, backgroundColor: "#F6DCAB", easing: "ease-in-out" }),
-            { opacity: 0, backgroundColor: "#FBF2DE" }
-          ], { duration: L }));
-          timer = setTimeout(function () { apply(dark); }, 700);
-        }
+        root.classList.add("sky-turning");
+        apply(dark);
+        var T = 3600;
+        anim = glow.animate(dark ? [
+          { opacity: 0, backgroundColor: "#F2C46B", transform: "translateY(0)" },
+          { opacity: .55, backgroundColor: "#EE9A55", offset: .25 },
+          { opacity: .6, backgroundColor: "#D9604A", offset: .45 },
+          { opacity: .45, backgroundColor: "#8E3F6E", offset: .68, transform: "translateY(12%)" },
+          { opacity: 0, backgroundColor: "#3B2C66", transform: "translateY(30%)" }
+        ] : [
+          { opacity: 0, backgroundColor: "#5B3F7A", transform: "translateY(30%)" },
+          { opacity: .45, backgroundColor: "#C25A72", offset: .25, transform: "translateY(14%)" },
+          { opacity: .6, backgroundColor: "#F08A5B", offset: .48, transform: "translateY(4%)" },
+          { opacity: .45, backgroundColor: "#F7C873", offset: .72 },
+          { opacity: 0, backgroundColor: "#FBE7B0", transform: "translateY(0)" }
+        ], { duration: T, easing: "ease-in-out" });
+        timer = setTimeout(function () { root.classList.remove("sky-turning"); anim = null; }, T + 100);
       });
       sync();
     })();
