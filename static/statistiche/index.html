@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Statistiche del sito</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<script>
+  // Private page: it reads the visit numbers from GoatCounter with a key kept only in
+  // this browser. Nothing secret is stored in the site itself.
+  try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
+<style>
+:root {
+  --bg: #FBF7EF; --surface: #FFFDF8; --ink: #2A211A; --muted: #6B5D50; --line: #E6DAC6;
+  --accent: #9A2F1F; --gold: #B8862B; --gold-soft: #E3CF9F;
+  --series: #24477F; --series-tint: rgba(36, 71, 127, .10); --prev: #9C8D7C;
+  --up: #2F6B5B; --down: #9A2F1F;
+  --font-display: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  --font-body: "EB Garamond", Garamond, Georgia, serif;
+}
+:root[data-theme="dark"] {
+  --bg: #111A2E; --surface: #18233D; --ink: #F1E8D8; --muted: #C4BAA8; --line: #2C3757;
+  --accent: #E6B85C; --gold: #E6B85C; --gold-soft: #6B5A36;
+  --series: #A3BDEE; --series-tint: rgba(163, 189, 238, .12); --prev: #7D7A78;
+  --up: #86CDB6; --down: #F2957D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+h1, h2 { font-family: var(--font-display); line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--series); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-left, 0px)) 64px; }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.top h1 { font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 600; }
+.top h1 span { color: var(--accent); font-style: italic; }
+.top nav { display: flex; gap: 16px; font-size: .95rem; color: var(--muted); }
+.top nav button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+.muted { color: var(--muted); }
+.small { font-size: .92rem; }
+
+/* Setup */
+#setup { max-width: 640px; margin: 36px auto 0; }
+#setup h2 { font-size: 1.7rem; margin-bottom: 10px; }
+#setup ol { padding-left: 1.3em; margin: 12px 0 18px; }
+#setup li { margin-bottom: 6px; }
+label { display: block; font-weight: 500; margin: 14px 0 4px; }
+input[type=text], input[type=password] { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
+.check input { margin-top: 6px; }
+.btn { font: inherit; font-weight: 500; cursor: pointer; border-radius: 999px; padding: 8px 18px; border: 1px solid var(--accent); background: var(--accent); color: var(--surface); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .55; cursor: default; }
+.error { color: var(--down); margin-top: 10px; }
+
+/* Range picker */
+.ranges { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 26px 0 18px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.ranges button { font: inherit; font-size: .98rem; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+.ranges button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+
+/* Headline numbers */
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.kpi .label { font-size: .95rem; color: var(--muted); }
+.kpi .value { font-family: var(--font-display); font-size: 2.6rem; font-weight: 600; line-height: 1.05; margin-top: 4px; }
+.kpi .delta { font-size: .95rem; margin-top: 2px; }
+.delta.up { color: var(--up); } .delta.down { color: var(--down); }
+
+/* Chart */
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 18px; flex-wrap: wrap; margin-bottom: 8px; }
+.chart-head h2 { font-size: 1.45rem; }
+.legend { display: flex; gap: 16px; font-size: .92rem; color: var(--muted); }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--series); vertical-align: middle; margin-right: 6px; }
+.legend i.prev { border-top: 2px dashed var(--prev); }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: 300px; overflow: visible; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .axis { fill: var(--muted); font-size: 13px; font-family: var(--font-body); }
+.chart .line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .area { fill: var(--series-tint); }
+.chart .prev { fill: none; stroke: var(--prev); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.chart .dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
+.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 6px; padding: 6px 10px; font-size: .9rem; line-height: 1.35; white-space: nowrap; transform: translate(-50%, -110%); opacity: 0; transition: opacity .1s; }
+.tip b { font-weight: 600; }
+
+/* Lists */
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.cols h2, .visits h2 { font-size: 1.35rem; margin-bottom: 4px; }
+.cols .hint { font-size: .88rem; color: var(--muted); margin-bottom: 10px; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 4px; }
+.rows li .bar { position: absolute; inset: 2px auto 2px 0; background: var(--gold-soft); opacity: .45; border-radius: 4px; z-index: 0; }
+.rows li span { position: relative; z-index: 1; }
+.rows .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rows .n { font-variant-numeric: tabular-nums; color: var(--muted); }
+.tag { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; margin-right: 6px; }
+.empty { color: var(--muted); font-style: italic; padding: 6px 0; }
+
+/* Recent visits table */
+.visits { margin-top: 14px; }
+.visits .head { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .98rem; }
+th { text-align: left; font-weight: 600; background: color-mix(in srgb, var(--line) 45%, transparent); padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.when { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+td.page { max-width: 380px; }
+td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flag { margin-left: 6px; }
+
+@media (max-width: 820px) {
+  .cols { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpi.best { grid-column: 1 / -1; }
+  .chart svg { height: 240px; }
+  .card { padding: 16px; }
+}
+@media (max-width: 520px) {
+  .kpi .value { font-size: 2.1rem; }
+  .ranges { display: flex; border-radius: 12px; }
+  .ranges button { flex: 1 1 40%; border-radius: 8px; padding: 6px 8px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Statistiche <span>del sito</span></h1>
+    <nav><a href="../">Torna al sito</a><button type="button" id="logout" hidden>Dimentica la chiave</button></nav>
+  </div>
+
+  <section id="setup" class="card" hidden>
+    <h2>Collega GoatCounter</h2>
+    <p>Questa pagina legge i numeri dal tuo account GoatCounter. Serve una chiave, da creare una volta sola:</p>
+    <ol>
+      <li>Apri il tuo pannello GoatCounter e fai l'accesso.</li>
+      <li>In alto a destra scegli <b>Settings</b>, poi la scheda <b>API</b>.</li>
+      <li>Premi <b>New API key</b>, dai un nome (per esempio “pagina statistiche”), spunta <b>Read statistics</b> ed <b>Export</b>, poi salva.</li>
+      <li>Copia la chiave e incollala qui sotto.</li>
+    </ol>
+    <form id="setup-form">
+      <label for="code">Nome dell'account GoatCounter</label>
+      <input type="text" id="code" value="simonenota" autocomplete="off" spellcheck="false">
+      <label for="token">Chiave API</label>
+      <input type="password" id="token" autocomplete="off" spellcheck="false">
+      <label class="check"><input type="checkbox" id="skip" checked> Non contare le mie visite al sito da questo browser</label>
+      <p class="small muted" style="margin:10px 0 16px">La chiave resta solo in questo browser: non finisce nel sito e nessun altro la vede. Su un altro computer o telefono andrà incollata di nuovo.</p>
+      <button class="btn" type="submit">Mostra le statistiche</button>
+      <p class="error" id="setup-error" role="alert"></p>
+    </form>
+  </section>
+
+  <main id="dash" hidden>
+    <div class="ranges" role="group" aria-label="Periodo">
+      <button type="button" data-days="7">Ultima settimana</button>
+      <button type="button" data-days="30">Ultimo mese</button>
+      <button type="button" data-days="91">Ultimo trimestre</button>
+      <button type="button" data-days="365">Ultimo anno</button>
+    </div>
+
+    <div class="kpis">
+      <div class="card kpi"><div class="label">Visitatori</div><div class="value" id="k-visitors">–</div><div class="delta" id="k-delta"></div></div>
+      <div class="card kpi"><div class="label">PDF aperti</div><div class="value" id="k-pdf">–</div><div class="delta muted" id="k-pdf-delta"></div></div>
+      <div class="card kpi best"><div class="label">Giorno migliore</div><div class="value" id="k-best">–</div><div class="delta muted" id="k-best-n"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="chart-head">
+        <h2 id="chart-title">Visitatori al giorno</h2>
+        <div class="legend"><span><i></i>Questo periodo</span><span><i class="prev"></i>Periodo precedente</span></div>
+      </div>
+      <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+    </div>
+
+    <div class="cols">
+      <div class="card"><h2>Pagine e PDF</h2><p class="hint">Cosa guardano</p><ul class="rows" id="l-pages"></ul></div>
+      <div class="card"><h2>Da dove arrivano</h2><p class="hint">Il sito o il link che li ha portati qui</p><ul class="rows" id="l-refs"></ul></div>
+      <div class="card"><h2>Paesi</h2><p class="hint">Dove si trovano</p><ul class="rows" id="l-locs"></ul></div>
+    </div>
+
+    <div class="card visits">
+      <div class="head">
+        <div><h2>Ultime visite</h2><p class="small muted" id="v-note">Visita per visita, come su PhilPeople. GoatCounter permette di aggiornare questo elenco una volta all'ora.</p></div>
+        <button class="btn ghost" type="button" id="v-load">Aggiorna l'elenco</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Data e ora</th><th>Origine</th><th>Pagina o documento</th><th>Provenienza</th></tr></thead>
+          <tbody id="v-body"></tbody>
+        </table>
+      </div>
+      <p style="margin-top:12px"><button class="btn ghost" type="button" id="v-more" hidden>Mostra altre</button></p>
+    </div>
+    <p class="error" id="dash-error" role="alert"></p>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "gc-stats", VISITS = "gc-stats-visits";
+  var store = {
+    get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var cfg = store.get(KEY);
+  var days = 30;
+  var shown = 50;
+
+  // ---- Names, flags, formatting ----
+  var regionNames = null;
+  try { regionNames = new Intl.DisplayNames(["it"], { type: "region" }); } catch (e) {}
+  function country(code) {
+    code = (code || "").slice(0, 2).toUpperCase();
+    if (!/^[A-Z]{2}$/.test(code)) return { name: "Sconosciuto", flag: "" };
+    var name = code;
+    try { if (regionNames) name = regionNames.of(code) || code; } catch (e) {}
+    var flag = String.fromCodePoint(0x1F1E6 + code.charCodeAt(0) - 65, 0x1F1E6 + code.charCodeAt(1) - 65);
+    return { name: name, flag: flag };
+  }
+  var nf = new Intl.NumberFormat("it-IT");
+  function num(n) { return nf.format(n || 0); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function dayLabel(d, opts) { return d.toLocaleDateString("it-IT", opts || { day: "numeric", month: "short" }); }
+  function parseDay(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function prettyRef(name) {
+    if (!name) return "Diretto o sconosciuto";
+    return name.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
+  }
+  function isPdf(path) { return /\.pdf$/i.test(path || ""); }
+  function pageName(path, title) {
+    if (isPdf(path)) return decodeURIComponent(path.split("/").pop()).replace(/\.pdf$/i, "");
+    if (path === "/" || path === "") return "Pagina principale (inglese)";
+    if (path === "/it/") return "Pagina principale (italiano)";
+    return title || path;
+  }
+
+  // ---- API ----
+  function api(path, opts) {
+    opts = opts || {};
+    return fetch("https://" + cfg.code + ".goatcounter.com/api/v0/" + path, {
+      method: opts.method || "GET",
+      headers: { "Authorization": "Bearer " + cfg.token, "Content-Type": "application/json" },
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) throw { auth: true };
+      if (r.status === 429) throw { rate: true };
+      if (!r.ok) return r.text().then(function (t) { throw { msg: t || r.statusText }; });
+      return opts.raw ? r : r.json();
+    }, function () { throw { msg: "Non riesco a raggiungere GoatCounter. Controlla il nome dell'account e la connessione." }; });
+  }
+  function hourISO(d) { var x = new Date(d); x.setMinutes(0, 0, 0); return x.toISOString().replace(".000Z", "Z"); }
+  function rangeQS(start, end) { return "start=" + encodeURIComponent(hourISO(start)) + "&end=" + encodeURIComponent(hourISO(end)); }
+
+  // ---- Setup ----
+  function showSetup(err) {
+    $("dash").hidden = true; $("logout").hidden = true; $("setup").hidden = false;
+    if (cfg && cfg.code) $("code").value = cfg.code;
+    $("setup-error").textContent = err || "";
+  }
+  $("setup-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = $("code").value.trim().toLowerCase().replace(/\.goatcounter\.com.*$/, "").replace(/^https?:\/\//, "");
+    var token = $("token").value.trim();
+    if (!code || !token) { $("setup-error").textContent = "Servono sia il nome dell'account sia la chiave."; return; }
+    cfg = { code: code, token: token };
+    store.set(KEY, cfg);
+    try { if ($("skip").checked) localStorage.setItem("skipgc", "t"); else localStorage.removeItem("skipgc"); } catch (e2) {}
+    start();
+  });
+  $("logout").addEventListener("click", function () {
+    store.del(KEY); store.del(VISITS); cfg = null; $("token").value = ""; showSetup();
+  });
+
+  // ---- Dashboard ----
+  function start() {
+    $("setup").hidden = true; $("dash").hidden = false; $("logout").hidden = false;
+    document.querySelectorAll(".ranges button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(+b.dataset.days === days));
+      b.onclick = function () { days = +b.dataset.days; start(); };
+    });
+    renderVisits();
+    load();
+  }
+
+  function fail(e) {
+    if (e && e.auth) { showSetup("La chiave non funziona. Controlla di averla copiata tutta e di aver spuntato “Read statistics”."); return; }
+    $("dash-error").textContent = e && e.rate ? "Troppe richieste in poco tempo: riprova tra un minuto." : (e && e.msg) || "Qualcosa non ha funzionato.";
+  }
+
+  var loadSeq = 0;
+  function load() {
+    var seq = ++loadSeq;
+    $("dash-error").textContent = "";
+    var end = new Date(); end.setHours(end.getHours() + 1, 0, 0, 0);
+    var startD = new Date(); startD.setHours(0, 0, 0, 0); startD.setDate(startD.getDate() - (days - 1));
+    var prevStart = new Date(startD); prevStart.setDate(prevStart.getDate() - days);
+    var qs = rangeQS(startD, end), pqs = rangeQS(prevStart, startD);
+    Promise.all([
+      api("stats/total?" + qs),
+      api("stats/total?" + pqs),
+      api("stats/hits?limit=100&" + qs)
+    ]).then(function (r) {
+      if (seq !== loadSeq) return;
+      renderKpis(r[0], r[1]);
+      renderChart(r[0].stats || [], r[1].stats || []);
+      renderPages(r[2].hits || []);
+      return Promise.all([api("stats/toprefs?limit=12&" + qs), api("stats/locations?limit=12&" + qs)]).then(function (r2) {
+        if (seq !== loadSeq) return;
+        renderRows("l-refs", (r2[0].stats || []).map(function (s) { return { name: esc(prettyRef(s.name)), n: s.count }; }));
+        renderRows("l-locs", (r2[1].stats || []).map(function (s) {
+          var c = country(s.id || s.name);
+          return { name: esc(c.name) + (c.flag ? '<span class="flag" aria-hidden="true">' + c.flag + "</span>" : ""), n: s.count };
+        }));
+      });
+    }).catch(fail);
+  }
+
+  function pct(cur, prev) {
+    if (!prev) return cur ? "Primo periodo con dati" : "";
+    var p = Math.round((cur - prev) / prev * 100);
+    return (p > 0 ? "+" : p < 0 ? "−" : "±") + Math.abs(p) + "% rispetto al periodo precedente (" + num(prev) + ")";
+  }
+  function renderKpis(cur, prev) {
+    var pages = (cur.total || 0) - (cur.total_events || 0), prevPages = (prev.total || 0) - (prev.total_events || 0);
+    $("k-visitors").textContent = num(pages);
+    var d = $("k-delta"); d.textContent = pct(pages, prevPages);
+    d.className = "delta " + (pages > prevPages && prevPages ? "up" : pages < prevPages ? "down" : "muted");
+    $("k-pdf").textContent = num(cur.total_events);
+    $("k-pdf-delta").textContent = prev.total_events || cur.total_events ? "Nel periodo precedente: " + num(prev.total_events) : "";
+    var best = null;
+    (cur.stats || []).forEach(function (s) { if (!best || s.daily > best.daily) best = s; });
+    if (best && best.daily) {
+      $("k-best").textContent = dayLabel(parseDay(best.day), { day: "numeric", month: "long" });
+      $("k-best-n").textContent = num(best.daily) + (best.daily === 1 ? " visitatore" : " visitatori");
+    } else { $("k-best").textContent = "–"; $("k-best-n").textContent = "Ancora nessuna visita"; }
+  }
+
+  // ---- Chart: hand-drawn SVG, one line for this period and a dashed one for the previous ----
+  function bucket(stats) {
+    var pts = stats.map(function (s) { return { d: parseDay(s.day), v: s.daily || 0 }; });
+    if (days <= 91) return pts;
+    var out = [];
+    for (var i = 0; i < pts.length; i += 7) {
+      var chunk = pts.slice(i, i + 7);
+      out.push({ d: chunk[0].d, to: chunk[chunk.length - 1].d, v: chunk.reduce(function (a, b) { return a + b.v; }, 0) });
+    }
+    return out;
+  }
+  function niceMax(v) {
+    if (v <= 4) return 4;
+    var p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
+    return (f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+  }
+  var lastChart = null;
+  function renderChart(curStats, prevStats) {
+    lastChart = [curStats, prevStats];
+    var cur = bucket(curStats), prev = bucket(prevStats);
+    $("chart-title").textContent = days > 91 ? "Visitatori per settimana" : "Visitatori al giorno";
+    var box = $("chart"), W = box.clientWidth || 800, H = W < 600 ? 240 : 300;
+    var m = { t: 12, r: 10, b: 30, l: 36 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var n = Math.max(cur.length, 2);
+    var max = niceMax(Math.max.apply(null, cur.concat(prev).map(function (p) { return p.v; }).concat([1])));
+    var x = function (i) { return m.l + (n === 1 ? iw / 2 : i * iw / (n - 1)); };
+    var y = function (v) { return m.t + ih - v / max * ih; };
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Andamento dei visitatori">';
+    for (var g = 0; g <= 4; g++) {
+      var gv = max * g / 4, gy = y(gv);
+      s += '<line class="grid" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + gy + '" y2="' + gy + '"/>';
+      s += '<text class="axis" x="' + (m.l - 8) + '" y="' + (gy + 4) + '" text-anchor="end">' + num(Math.round(gv)) + "</text>";
+    }
+    var ticks = Math.min(cur.length, W < 600 ? 4 : 7);
+    for (var t = 0; t < ticks; t++) {
+      var i = Math.round(t * (cur.length - 1) / Math.max(ticks - 1, 1));
+      if (!cur[i]) continue;
+      s += '<text class="axis" x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="' + (t === 0 ? "start" : t === ticks - 1 ? "end" : "middle") + '">' + esc(dayLabel(cur[i].d, days > 91 ? { month: "short" } : null)) + "</text>";
+    }
+    var path = function (pts) { return pts.map(function (p, i) { return (i ? "L" : "M") + x(i).toFixed(1) + "," + y(p.v).toFixed(1); }).join(""); };
+    if (prev.length) s += '<path class="prev" d="' + path(prev.slice(0, cur.length)) + '"/>';
+    if (cur.length) {
+      s += '<path class="area" d="' + path(cur) + "L" + x(cur.length - 1) + "," + y(0) + "L" + x(0) + "," + y(0) + 'Z"/>';
+      s += '<path class="line" d="' + path(cur) + '"/>';
+      if (cur.length <= 31) cur.forEach(function (p, i) { s += '<circle class="dot" r="3.5" cx="' + x(i) + '" cy="' + y(p.v) + '"/>'; });
+    }
+    s += '<line class="cross" id="cross" y1="' + m.t + '" y2="' + (m.t + ih) + '" visibility="hidden"/>';
+    s += '<circle class="dot" id="hot" r="5" visibility="hidden"/>';
+    s += '<rect id="hit" x="' + m.l + '" y="0" width="' + iw + '" height="' + H + '" fill="transparent"/></svg>';
+    var tip = $("tip");
+    box.innerHTML = s; box.appendChild(tip);
+    var svg = box.querySelector("svg"), cross = $("cross"), hot = $("hot");
+    function at(ev) {
+      var r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+      var i = Math.max(0, Math.min(cur.length - 1, Math.round((px - m.l) / iw * (n - 1))));
+      var p = cur[i]; if (!p) return;
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+      hot.setAttribute("cx", x(i)); hot.setAttribute("cy", y(p.v)); hot.setAttribute("visibility", "visible");
+      var when = p.to ? dayLabel(p.d) + " – " + dayLabel(p.to) : dayLabel(p.d, { weekday: "short", day: "numeric", month: "long" });
+      var pv = prev[i] ? '<br><span style="opacity:.75">Periodo precedente: ' + num(prev[i].v) + "</span>" : "";
+      tip.innerHTML = esc(when) + "<br><b>" + num(p.v) + (p.v === 1 ? " visitatore" : " visitatori") + "</b>" + pv;
+      tip.style.left = Math.max(70, Math.min(r.width - 70, x(i) * r.width / W)) + "px";
+      tip.style.top = (y(p.v) * r.height / H) + "px";
+      tip.style.opacity = 1;
+    }
+    function off() { tip.style.opacity = 0; cross.setAttribute("visibility", "hidden"); hot.setAttribute("visibility", "hidden"); }
+    svg.addEventListener("pointermove", at); svg.addEventListener("pointerdown", at); svg.addEventListener("pointerleave", off);
+  }
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (lastChart && !$("dash").hidden) renderChart(lastChart[0], lastChart[1]); }, 150); });
+
+  function renderRows(id, rows) {
+    var el = $(id);
+    if (!rows.length) { el.innerHTML = '<li class="empty">Nessun dato in questo periodo</li>'; return; }
+    var max = Math.max.apply(null, rows.map(function (r) { return r.n; }));
+    el.innerHTML = rows.map(function (r) {
+      return '<li><span class="bar" style="width:' + (r.n / max * 100).toFixed(1) + '%"></span><span class="name">' + r.name + '</span><span class="n">' + num(r.n) + "</span></li>";
+    }).join("");
+  }
+  function renderPages(hits) {
+    hits = hits.slice().sort(function (a, b) { return b.count - a.count; }).slice(0, 12);
+    renderRows("l-pages", hits.map(function (h) {
+      return { name: (h.event || isPdf(h.path) ? '<span class="tag">PDF</span>' : "") + esc(pageName(h.path, h.title)), n: h.count };
+    }));
+  }
+
+  // ---- Recent visits: GoatCounter's export, one visit per row, kept in this browser ----
+  function parseCSV(text) {
+    var rows = [], row = [], f = "", q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { row.push(f); f = ""; }
+      else if (c === "\n") { row.push(f); rows.push(row); row = []; f = ""; }
+      else if (c !== "\r") f += c;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  function renderVisits() {
+    var cache = store.get(VISITS) || { rows: [] };
+    var rows = cache.rows || [];
+    var body = $("v-body");
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="4" class="empty">Premi “Aggiorna l\'elenco” per caricare le visite.</td></tr>';
+      $("v-more").hidden = true; return;
+    }
+    body.innerHTML = rows.slice(0, shown).map(function (r) {
+      var d = new Date(r.date), c = country(r.loc);
+      var when = d.toLocaleDateString("it-IT", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+      var ref = r.ref ? prettyRef(r.ref) : "—";
+      return "<tr><td class=\"when\">" + esc(when) + "</td><td>" + esc(c.name) + (c.flag ? '<span class="flag" aria-hidden="true">' + c.flag + "</span>" : "") +
+        '</td><td class="page"><span class="clip">' + (r.pdf ? '<span class="tag">PDF</span>' : "") + esc(pageName(r.path, r.title)) + "</span></td><td>" + esc(ref) + "</td></tr>";
+    }).join("");
+    $("v-more").hidden = rows.length <= shown;
+    if (cache.at) $("v-note").textContent = "Visita per visita, come su PhilPeople. Aggiornato " + new Date(cache.at).toLocaleString("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + ". GoatCounter permette di aggiornarlo una volta all'ora.";
+  }
+  $("v-more").addEventListener("click", function () { shown += 50; renderVisits(); });
+  $("v-load").addEventListener("click", function () {
+    var btn = this, cache = store.get(VISITS) || { rows: [] };
+    btn.disabled = true; btn.textContent = "Sto caricando…";
+    var body = { format: "csv" };
+    if (cache.last) body.start_from_hit_id = cache.last;
+    api("export", { method: "POST", body: body }).then(function (ex) {
+      var tries = 0;
+      return new Promise(function (resolve, reject) {
+        (function poll() {
+          api("export/" + ex.id).then(function (st) {
+            if (st.error) reject({ msg: st.error });
+            else if (st.finished_at) resolve(st);
+            else if (++tries > 40) reject({ msg: "GoatCounter ci sta mettendo troppo: riprova tra poco." });
+            else setTimeout(poll, 1500);
+          }, reject);
+        })();
+      });
+    }).then(function (st) {
+      return api("export/" + st.id + "/download", { raw: true }).then(function (r) {
+        var stream = r.body.pipeThrough(new DecompressionStream("gzip"));
+        return new Response(stream).text();
+      }).then(function (text) {
+        var lines = parseCSV(text).slice(1).filter(function (c) { return c.length >= 14 && (c[7] === "" || c[7] === "0"); });
+        var fresh = lines.map(function (c) {
+          return { path: c[0], title: c[1], pdf: c[2] === "true" || isPdf(c[0]), ref: c[8], loc: c[11], date: c[13] };
+        }).reverse();
+        var rows = fresh.concat(cache.rows || []).slice(0, 1000);
+        store.set(VISITS, { rows: rows, last: st.last_hit_id || cache.last, at: Date.now() });
+        shown = 50; renderVisits();
+      });
+    }).catch(function (e) {
+      if (e && e.rate) $("v-note").textContent = "L'elenco è già stato aggiornato nell'ultima ora: GoatCounter permette un aggiornamento all'ora. Riprova più tardi.";
+      else fail(e);
+    }).then(function () { btn.disabled = false; btn.textContent = "Aggiorna l'elenco"; });
+  });
+
+  if (cfg && cfg.token) start(); else showSetup();
+})();
+</script>
+</body>
+</html>
