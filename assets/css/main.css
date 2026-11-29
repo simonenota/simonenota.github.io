@@ -80,6 +80,28 @@
 @property --gilt-3 { syntax: "<color>"; inherits: true; initial-value: #F3DE9F; }
 :root.sky-turning { --sky-time: 3.6s; --sky-ease: cubic-bezier(.45, 0, .35, 1); transition: --bg var(--sky-time) var(--sky-ease), --surface var(--sky-time) var(--sky-ease), --ink var(--sky-time) var(--sky-ease), --muted var(--sky-time) var(--sky-ease), --line var(--sky-time) var(--sky-ease), --accent var(--sky-time) var(--sky-ease), --accent-fill var(--sky-time) var(--sky-ease), --btn-ink var(--sky-time) var(--sky-ease), --gold var(--sky-time) var(--sky-ease), --gold-soft var(--sky-time) var(--sky-ease), --teal var(--sky-time) var(--sky-ease), --teal-tint var(--sky-time) var(--sky-ease), --amber var(--sky-time) var(--sky-ease), --amber-fill var(--sky-time) var(--sky-ease), --amber-tint var(--sky-time) var(--sky-ease), --coral var(--sky-time) var(--sky-ease), --coral-tint var(--sky-time) var(--sky-ease), --ring-outer var(--sky-time) var(--sky-ease), --ring-middle var(--sky-time) var(--sky-ease), --ring-inner var(--sky-time) var(--sky-ease), --ring-fill var(--sky-time) var(--sky-ease), --ring-line var(--sky-time) var(--sky-ease), --ring-text var(--sky-time) var(--sky-ease), --ring-tick var(--sky-time) var(--sky-ease), --sketch var(--sky-time) var(--sky-ease), --panel var(--sky-time) var(--sky-ease), --panel-2 var(--sky-time) var(--sky-ease), --panel-ink var(--sky-time) var(--sky-ease), --panel-muted var(--sky-time) var(--sky-ease), --gilt-1 var(--sky-time) var(--sky-ease), --gilt-2 var(--sky-time) var(--sky-ease), --gilt-3 var(--sky-time) var(--sky-ease); }
 :root.sky-turning::before { transition: opacity 1.8s ease; }
+/* The background does not go straight from one colour to the other, which would pass through
+   a grey and turn blue (or ivory) only at the very end. It follows the sky: at dusk a warm
+   ivory, a mauve, the blue hour, and a long last stretch into the night blue; at dawn the
+   same way back, ending with a long stretch from peach into the ivory of the page. */
+:root.sky-dusk { animation: sky-dusk 3.8s linear; }
+:root.sky-dawn { animation: sky-dawn 3.8s linear; }
+@keyframes sky-dusk {
+  0%   { --bg: #FBF7EF; --surface: #FFFDF8; }
+  22%  { --bg: #F1E2CF; --surface: #F6E9D8; }
+  46%  { --bg: #9A8CA2; --surface: #A397AB; }
+  64%  { --bg: #4A5272; --surface: #535C7C; }
+  82%  { --bg: #1F2A47; --surface: #27324F; }
+  100% { --bg: #111A2E; --surface: #18233D; }
+}
+@keyframes sky-dawn {
+  0%   { --bg: #111A2E; --surface: #18233D; }
+  18%  { --bg: #1F2A47; --surface: #27324F; }
+  36%  { --bg: #4A5272; --surface: #535C7C; }
+  54%  { --bg: #A48F9E; --surface: #AD99A7; }
+  76%  { --bg: #EFD9C2; --surface: #F4E2CF; }
+  100% { --bg: #FBF7EF; --surface: #FFFDF8; }
+}
 .sky-glow { position: fixed; inset: 0; z-index: 1000; pointer-events: none; opacity: 0;
   -webkit-mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / .55) 28%, rgb(0 0 0 / .15) 55%, transparent 80%);
   mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / .55) 28%, rgb(0 0 0 / .15) 55%, transparent 80%); }
