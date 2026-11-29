@@ -103,20 +103,27 @@
         } else if (dark) {
           veil.style.background = "#000";
           apply(dark);
-          anim = veil.animate([{ opacity: 1 }, { opacity: 1, offset: .12 }, { opacity: 0 }],
-            { duration: 1000, easing: "ease-in-out" });
-        } else {
-          // Two clicks of the switch: a first flash that falls back, then the light holds.
-          veil.style.background = "radial-gradient(ellipse at 50% 30%, #FFFDF2 0%, #FFF3CF 60%, #FBEBC0 100%)";
+          // Total dark for a moment, then the eyes slowly get used to it and the blue appears.
           anim = veil.animate([
-            { opacity: 0, easing: "steps(1, end)" },
-            { opacity: .95, offset: .03, easing: "ease-in" },
-            { opacity: .1, offset: .12, easing: "steps(1, end)" },
-            { opacity: 1, offset: .25 },
-            { opacity: 1, offset: .35, easing: "ease-out" },
+            { opacity: 1 },
+            { opacity: 1, offset: .15, easing: "cubic-bezier(.45, 0, .25, 1)" },
             { opacity: 0 }
-          ], { duration: 1100 });
-          timer = setTimeout(function () { apply(dark); }, 1100 * .25);
+          ], { duration: 2000 });
+        } else {
+          // Two clicks of a warm lamp: a first, slow glow that dies down again, then a second
+          // that holds; the light then settles into the page.
+          veil.style.background = "radial-gradient(ellipse at 50% 25%, #FBE3AE 0%, #F3D497 55%, #EBC888 100%)";
+          anim = veil.animate([
+            { opacity: 0, easing: "ease-out" },
+            { opacity: .5, offset: .06 },
+            { opacity: .45, offset: .15, easing: "ease-in" },
+            { opacity: .06, offset: .3 },
+            { opacity: .06, offset: .4, easing: "ease-out" },
+            { opacity: 1, offset: .5 },
+            { opacity: 1, offset: .56, easing: "ease-in-out" },
+            { opacity: 0 }
+          ], { duration: 2000 });
+          timer = setTimeout(function () { apply(dark); }, 2000 * .52);
         }
         anim.onfinish = function () { anim = null; };
       });
