@@ -79,19 +79,19 @@
         try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
         sync();
       }
-      // Dawn and dusk: while the change is under way the page carries the class
-      // "sky-turning", which makes every colour of the theme fade into the other one; a glow
-      // of the horizon rises from the bottom of the window with the dawn (rose, then gold)
-      // and sinks back with the dusk (gold, then red, then violet). With reduced motion the
-      // colours change at once.
+      // Dusk: towards night, while the change is under way the page carries the class
+      // "sky-turning", which makes every colour of the theme fade into the night ones, and
+      // the light (gold, then red, then violet) gathers round the portrait and draws back
+      // into it; when the portrait is out of view, the glow sinks to the horizon instead.
+      // Towards day, and with reduced motion, the colours change at once.
       var glow = null, anim = null, timer = 0;
       btn.addEventListener("click", function () {
         var dark = root.dataset.theme !== "dark";
         if (anim) anim.cancel();
         clearTimeout(timer);
+        root.classList.remove("sky-turning", "sky-dusk");
         var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (calm || !document.body.animate || !(window.CSS && "registerProperty" in CSS)) {
-          root.classList.remove("sky-turning", "sky-dusk", "sky-dawn");
+        if (!dark || calm || !document.body.animate || !(window.CSS && "registerProperty" in CSS)) {
           apply(dark);
           return;
         }
@@ -101,25 +101,38 @@
           glow.setAttribute("aria-hidden", "true");
           document.body.appendChild(glow);
         }
-        root.classList.remove("sky-dusk", "sky-dawn");
         void root.offsetWidth;
-        root.classList.add("sky-turning", dark ? "sky-dusk" : "sky-dawn");
+        root.classList.add("sky-turning", "sky-dusk");
         apply(dark);
         var T = 3800;
-        anim = glow.animate(dark ? [
+        // Where the light goes: into the portrait, if it is in view; otherwise the horizon.
+        var photo = document.querySelector(".motif .portrait");
+        var box = photo && photo.getBoundingClientRect();
+        var sun = box && box.width && box.bottom > 0 && box.top < innerHeight;
+        var colours = [
+          { opacity: 0, backgroundColor: "#F2C46B" },
+          { opacity: .6, backgroundColor: "#EE9A55", offset: .25 },
+          { opacity: .7, backgroundColor: "#D9604A", offset: .45 },
+          { opacity: .5, backgroundColor: "#8E3F6E", offset: .68 },
+          { opacity: 0, backgroundColor: "#3B2C66" }
+        ];
+        var horizon = [
           { opacity: 0, backgroundColor: "#F2C46B", transform: "translateY(0)" },
           { opacity: .55, backgroundColor: "#EE9A55", offset: .25 },
           { opacity: .6, backgroundColor: "#D9604A", offset: .45 },
           { opacity: .45, backgroundColor: "#8E3F6E", offset: .68, transform: "translateY(12%)" },
           { opacity: 0, backgroundColor: "#3B2C66", transform: "translateY(30%)" }
-        ] : [
-          { opacity: 0, backgroundColor: "#5B3F7A", transform: "translateY(30%)" },
-          { opacity: .45, backgroundColor: "#C25A72", offset: .25, transform: "translateY(14%)" },
-          { opacity: .6, backgroundColor: "#F08A5B", offset: .48, transform: "translateY(4%)" },
-          { opacity: .45, backgroundColor: "#F7C873", offset: .72 },
-          { opacity: 0, backgroundColor: "#FBE7B0", transform: "translateY(0)" }
-        ], { duration: T, easing: "ease-in-out" });
-        timer = setTimeout(function () { root.classList.remove("sky-turning", "sky-dusk", "sky-dawn"); anim = null; }, T + 100);
+        ];
+        glow.className = "sky-glow";
+        void glow.offsetWidth;
+        if (sun) {
+          glow.className = "sky-glow from-portrait dusk";
+          glow.style.setProperty("--gx", (box.left + box.width / 2) + "px");
+          glow.style.setProperty("--gy", (box.top + box.height / 2) + "px");
+          glow.style.setProperty("--r", (box.width / 2) + "px");
+        }
+        anim = glow.animate(sun ? colours : horizon, { duration: T, easing: "ease-in-out" });
+        timer = setTimeout(function () { root.classList.remove("sky-turning", "sky-dusk"); anim = null; }, T + 100);
       });
       sync();
     })();
