@@ -81,9 +81,9 @@
       }
       // Dawn and dusk: while the change is under way the page carries the class
       // "sky-turning", which makes every colour of the theme fade into the other one; a glow
-      // radiates from the portrait (or, when the portrait is out of view, rises from the
-      // horizon) with the dawn (rose, then gold) and draws back with the dusk (gold, then
-      // red, then violet). With reduced motion the
+      // comes with the dawn (rose, then gold) from the edges of the window towards the
+      // portrait, and draws back into the portrait with the dusk (gold, then red, then
+      // violet); when the portrait is out of view, the glow rises from the horizon. With reduced motion the
       // colours change at once.
       var glow = null, anim = null, timer = 0;
       btn.addEventListener("click", function () {
@@ -146,6 +146,8 @@
           glow.style.setProperty("--gx", (box.left + box.width / 2) + "px");
           glow.style.setProperty("--gy", (box.top + box.height / 2) + "px");
           glow.style.setProperty("--r", (box.width / 2) + "px");
+          var cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+          glow.style.setProperty("--far", Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + "px");
         }
         anim = glow.animate(sun ? ring : horizon, { duration: T, easing: "ease-in-out" });
         timer = setTimeout(function () { root.classList.remove("sky-turning", "sky-dusk", "sky-dawn"); anim = null; }, T + 100);
