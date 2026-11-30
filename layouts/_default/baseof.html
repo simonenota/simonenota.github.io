@@ -81,7 +81,9 @@
       }
       // Change between day and night: the new theme spreads from the toggle like a drop of
       // ink on paper (a view transition whose mask grows from the button). With reduced
-      // motion, or in a browser without view transitions, the colours change at once.
+      // motion, or in a browser without view transitions, the colours change at once. The
+      // mask keeps its last state ("forwards") until the transition ends: otherwise, for one
+      // frame, the old page would show again (a flash at the end).
       btn.addEventListener("click", function () {
         var dark = root.dataset.theme !== "dark";
         var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -96,7 +98,7 @@
           root.animate({
             maskSize: ["0px 0px", s + "px " + s + "px"], maskPosition: [from, to],
             webkitMaskSize: ["0px 0px", s + "px " + s + "px"], webkitMaskPosition: [from, to]
-          }, { duration: 700, easing: "cubic-bezier(.35, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" });
+          }, { duration: 700, easing: "cubic-bezier(.35, 0, .2, 1)", fill: "forwards", pseudoElement: "::view-transition-new(root)" });
         }).catch(function () {});
         t.finished.finally(function () { root.classList.remove("ink-turning"); });
       });
