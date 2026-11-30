@@ -42,67 +42,13 @@
 }
 
 * { box-sizing: border-box; }
-/* Dusk. The colours of the theme are registered as colours, so that when the visitor
-   changes to night every colour of the page fades into the night ones (only while the change
-   is under way: see the theme toggle script; towards day the colours change at once). Over
-   the page, a glow draws back into the portrait, or sinks to the horizon. */
-@property --bg { syntax: "<color>"; inherits: true; initial-value: #FBF7EF; }
-@property --surface { syntax: "<color>"; inherits: true; initial-value: #FFFDF8; }
-@property --ink { syntax: "<color>"; inherits: true; initial-value: #2A211A; }
-@property --muted { syntax: "<color>"; inherits: true; initial-value: #6B5D50; }
-@property --line { syntax: "<color>"; inherits: true; initial-value: #E6DAC6; }
-@property --accent { syntax: "<color>"; inherits: true; initial-value: #9A2F1F; }
-@property --accent-fill { syntax: "<color>"; inherits: true; initial-value: #9A2F1F; }
-@property --btn-ink { syntax: "<color>"; inherits: true; initial-value: #FFF8EE; }
-@property --gold { syntax: "<color>"; inherits: true; initial-value: #B8862B; }
-@property --gold-soft { syntax: "<color>"; inherits: true; initial-value: #E3CF9F; }
-@property --teal { syntax: "<color>"; inherits: true; initial-value: #24477F; }
-@property --teal-tint { syntax: "<color>"; inherits: true; initial-value: #E9EEF6; }
-@property --amber { syntax: "<color>"; inherits: true; initial-value: #9A2F1F; }
-@property --amber-fill { syntax: "<color>"; inherits: true; initial-value: #E9D6A8; }
-@property --amber-tint { syntax: "<color>"; inherits: true; initial-value: #F6ECDD; }
-@property --coral { syntax: "<color>"; inherits: true; initial-value: #2F6B5B; }
-@property --coral-tint { syntax: "<color>"; inherits: true; initial-value: #E4F0EB; }
-@property --ring-outer { syntax: "<color>"; inherits: true; initial-value: #C39433; }
-@property --ring-middle { syntax: "<color>"; inherits: true; initial-value: #B4432F; }
-@property --ring-inner { syntax: "<color>"; inherits: true; initial-value: #2F5FA8; }
-@property --ring-fill { syntax: "<color>"; inherits: true; initial-value: #F3EADB; }
-@property --ring-line { syntax: "<color>"; inherits: true; initial-value: #D8C7A9; }
-@property --ring-text { syntax: "<color>"; inherits: true; initial-value: #7A6A58; }
-@property --ring-tick { syntax: "<color>"; inherits: true; initial-value: #BFA57A; }
-@property --sketch { syntax: "<color>"; inherits: true; initial-value: #6B4A2B; }
-@property --panel { syntax: "<color>"; inherits: true; initial-value: #2A211A; }
-@property --panel-2 { syntax: "<color>"; inherits: true; initial-value: #4A3526; }
-@property --panel-ink { syntax: "<color>"; inherits: true; initial-value: #F6EFE2; }
-@property --panel-muted { syntax: "<color>"; inherits: true; initial-value: #D3C7B5; }
-@property --gilt-1 { syntax: "<color>"; inherits: true; initial-value: #7E5E22; }
-@property --gilt-2 { syntax: "<color>"; inherits: true; initial-value: #A97F2F; }
-@property --gilt-3 { syntax: "<color>"; inherits: true; initial-value: #F3DE9F; }
-:root.sky-turning { --sky-time: 3.6s; --sky-ease: cubic-bezier(.45, 0, .35, 1); transition: --bg var(--sky-time) var(--sky-ease), --surface var(--sky-time) var(--sky-ease), --ink var(--sky-time) var(--sky-ease), --muted var(--sky-time) var(--sky-ease), --line var(--sky-time) var(--sky-ease), --accent var(--sky-time) var(--sky-ease), --accent-fill var(--sky-time) var(--sky-ease), --btn-ink var(--sky-time) var(--sky-ease), --gold var(--sky-time) var(--sky-ease), --gold-soft var(--sky-time) var(--sky-ease), --teal var(--sky-time) var(--sky-ease), --teal-tint var(--sky-time) var(--sky-ease), --amber var(--sky-time) var(--sky-ease), --amber-fill var(--sky-time) var(--sky-ease), --amber-tint var(--sky-time) var(--sky-ease), --coral var(--sky-time) var(--sky-ease), --coral-tint var(--sky-time) var(--sky-ease), --ring-outer var(--sky-time) var(--sky-ease), --ring-middle var(--sky-time) var(--sky-ease), --ring-inner var(--sky-time) var(--sky-ease), --ring-fill var(--sky-time) var(--sky-ease), --ring-line var(--sky-time) var(--sky-ease), --ring-text var(--sky-time) var(--sky-ease), --ring-tick var(--sky-time) var(--sky-ease), --sketch var(--sky-time) var(--sky-ease), --panel var(--sky-time) var(--sky-ease), --panel-2 var(--sky-time) var(--sky-ease), --panel-ink var(--sky-time) var(--sky-ease), --panel-muted var(--sky-time) var(--sky-ease), --gilt-1 var(--sky-time) var(--sky-ease), --gilt-2 var(--sky-time) var(--sky-ease), --gilt-3 var(--sky-time) var(--sky-ease); }
-:root.sky-turning::before { transition: opacity 1.8s ease; }
-/* The background does not go straight from one colour to the other, which would pass through
-   a grey and turn blue (or ivory) only at the very end. It follows the sky: at dusk a warm
-   ivory, a mauve, the blue hour, and a long last stretch into the night blue. */
-:root.sky-dusk { animation: sky-dusk 3.8s linear; }
-@keyframes sky-dusk {
-  0%   { --bg: #FBF7EF; --surface: #FFFDF8; }
-  22%  { --bg: #F1E2CF; --surface: #F6E9D8; }
-  46%  { --bg: #9A8CA2; --surface: #A397AB; }
-  64%  { --bg: #4A5272; --surface: #535C7C; }
-  82%  { --bg: #1F2A47; --surface: #27324F; }
-  100% { --bg: #111A2E; --surface: #18233D; }
-}
-
-.sky-glow { position: fixed; inset: 0; z-index: 1000; pointer-events: none; opacity: 0;
-  -webkit-mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / .55) 28%, rgb(0 0 0 / .15) 55%, transparent 80%);
-  mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / .55) 28%, rgb(0 0 0 / .15) 55%, transparent 80%); }
-/* On the home page, while the portrait is in view, the light draws back into its circle
-   instead (the photo itself stays untouched). --gx, --gy and --r (centre and radius of
-   the photo) are set by the theme toggle script. */
-@property --spread { syntax: "<number>"; inherits: false; initial-value: 1; }
-.sky-glow.from-portrait.dusk { animation: ring-dusk 3.8s ease-in-out both;
-  -webkit-mask-image: radial-gradient(circle at var(--gx) var(--gy), transparent calc(var(--r) * .97), #000 var(--r), rgb(0 0 0 / .55) calc(var(--r) * (1 + .3 * var(--spread))), rgb(0 0 0 / .18) calc(var(--r) * (1 + .9 * var(--spread))), transparent calc(var(--r) * (1 + 2 * var(--spread)))); mask-image: radial-gradient(circle at var(--gx) var(--gy), transparent calc(var(--r) * .97), #000 var(--r), rgb(0 0 0 / .55) calc(var(--r) * (1 + .3 * var(--spread))), rgb(0 0 0 / .18) calc(var(--r) * (1 + .9 * var(--spread))), transparent calc(var(--r) * (1 + 2 * var(--spread)))); }
-@keyframes ring-dusk { from { --spread: 1.5; } to { --spread: .3; } }
+/* Change between day and night: the new theme spreads from the toggle like a drop of ink
+   on paper, its edge soft (see the theme toggle script, which grows the mask). */
+.ink-turning::view-transition-old(root), .ink-turning::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.ink-turning::view-transition-new(root) {
+  -webkit-mask-image: radial-gradient(closest-side, #000 78%, rgb(0 0 0 / .6) 88%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 78%, rgb(0 0 0 / .6) 88%, transparent 100%);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 0 0; mask-size: 0 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 110px; }
 body {
   margin: 0;
