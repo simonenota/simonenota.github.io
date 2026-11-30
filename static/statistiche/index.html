@@ -99,6 +99,7 @@ input[type=text], input[type=password] { width: 100%; font: inherit; color: var(
 .rows li .bar { position: absolute; inset: 2px auto 2px 0; background: var(--gold-soft); opacity: .45; border-radius: 4px; z-index: 0; }
 .rows li span { position: relative; z-index: 1; }
 .rows .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rows .sub { display: block; font-size: .85rem; color: var(--muted); white-space: normal; }
 .rows .n { font-variant-numeric: tabular-nums; color: var(--muted); }
 .tag { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; margin-right: 6px; }
 .empty { color: var(--muted); font-style: italic; padding: 6px 0; }
@@ -165,6 +166,7 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
       <button type="button" data-days="365">Ultimo anno</button>
     </div>
 
+    <p class="error" id="dash-error" role="alert" style="margin:-6px 0 14px"></p>
     <div class="kpis">
       <div class="card kpi"><div class="label">Visitatori</div><div class="value" id="k-visitors">–</div><div class="delta" id="k-delta"></div></div>
       <div class="card kpi"><div class="label">PDF aperti</div><div class="value" id="k-pdf">–</div><div class="delta muted" id="k-pdf-delta"></div></div>
@@ -198,7 +200,6 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
       </div>
       <p style="margin-top:12px"><button class="btn ghost" type="button" id="v-more" hidden>Mostra altre</button></p>
     </div>
-    <p class="error" id="dash-error" role="alert"></p>
   </main>
 </div>
 
@@ -245,18 +246,31 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
   }
 
   // ---- API ----
+  // GoatCounter accepts at most 4 requests a second, and the browser sends two for each
+  // (a permission check, then the request): send them one at a time, well apart, and wait and retry when it still says "too many".
+  var queue = Promise.resolve();
   function api(path, opts) {
-    opts = opts || {};
+    var job = queue.then(function () { return send(path, opts || {}, 0); });
+    queue = job.catch(function () {}).then(function () { return new Promise(function (r) { setTimeout(r, 700); }); });
+    return job;
+  }
+  function send(path, opts, attempt) {
     return fetch("https://" + cfg.code + ".goatcounter.com/api/v0/" + path, {
       method: opts.method || "GET",
-      headers: { "Authorization": "Bearer " + cfg.token, "Content-Type": "application/json" },
+      headers: opts.body ? { "Authorization": "Bearer " + cfg.token, "Content-Type": "application/json" } : { "Authorization": "Bearer " + cfg.token },
       body: opts.body ? JSON.stringify(opts.body) : undefined
     }).then(function (r) {
       if (r.status === 401 || r.status === 403) throw { auth: true };
-      if (r.status === 429) throw { rate: true };
+      if (r.status === 429) {
+        if (attempt < 3 && path !== "export") return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return send(path, opts, attempt + 1); });
+        throw { rate: true };
+      }
       if (!r.ok) return r.text().then(function (t) { throw { msg: t || r.statusText }; });
       return opts.raw ? r : r.json();
-    }, function () { throw { msg: "Non riesco a raggiungere GoatCounter. Controlla il nome dell'account e la connessione." }; });
+    }, function () {
+      // A refusal for too many requests can reach the page as a failed connection: wait and retry.
+      if (attempt < 3) return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return send(path, opts, attempt + 1); });
+      throw { msg: "Non riesco a raggiungere GoatCounter. Controlla il nome dell'account e la connessione." }; });
   }
   function hourISO(d) { var x = new Date(d); x.setMinutes(0, 0, 0); return x.toISOString().replace(".000Z", "Z"); }
   function rangeQS(start, end) { return "start=" + encodeURIComponent(hourISO(start)) + "&end=" + encodeURIComponent(hourISO(end)); }
@@ -317,10 +331,22 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
       return Promise.all([api("stats/toprefs?limit=12&" + qs), api("stats/locations?limit=12&" + qs)]).then(function (r2) {
         if (seq !== loadSeq) return;
         renderRows("l-refs", (r2[0].stats || []).map(function (s) { return { name: esc(prettyRef(s.name)), n: s.count }; }));
-        renderRows("l-locs", (r2[1].stats || []).map(function (s) {
-          var c = country(s.id || s.name);
-          return { name: esc(c.name) + (c.flag ? '<span class="flag" aria-hidden="true">' + c.flag + "</span>" : ""), n: s.count };
-        }));
+        var locs = r2[1].stats || [];
+        function draw(regions) {
+          renderRows("l-locs", locs.map(function (s, i) {
+            var c = country(s.id || s.name), sub = regions && regions[i];
+            return { name: esc(c.name) + (c.flag ? '<span class="flag" aria-hidden="true">' + c.flag + "</span>" : "") +
+              (sub ? '<small class="sub">' + esc(sub) + "</small>" : ""), n: s.count };
+          }));
+        }
+        draw(null);
+        // Regions (GoatCounter's finest detail: it does not record cities) for the top countries.
+        return Promise.all(locs.slice(0, 3).map(function (s) {
+          if (!/^[A-Z]{2}$/i.test(s.id || "")) return null;
+          return api("stats/locations/" + encodeURIComponent(s.id) + "?limit=3&" + qs).then(function (d) {
+            return (d.stats || []).map(function (x) { return x.name; }).filter(function (n) { return n && n !== "(unknown)"; }).join(", ");
+          }, function () { return null; });
+        })).then(function (regions) { if (seq === loadSeq) draw(regions); });
       });
     }).catch(fail);
   }
@@ -356,10 +382,9 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
     }
     return out;
   }
-  function niceMax(v) {
-    if (v <= 4) return 4;
-    var p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
-    return (f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+  function niceStep(v) {
+    var raw = Math.max(v, 4) / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    return Math.max(1, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p);
   }
   var lastChart = null;
   function renderChart(curStats, prevStats) {
@@ -369,12 +394,13 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
     var box = $("chart"), W = box.clientWidth || 800, H = W < 600 ? 240 : 300;
     var m = { t: 12, r: 10, b: 30, l: 36 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
     var n = Math.max(cur.length, 2);
-    var max = niceMax(Math.max.apply(null, cur.concat(prev).map(function (p) { return p.v; }).concat([1])));
+    var top = Math.max.apply(null, cur.concat(prev).map(function (p) { return p.v; }).concat([1]));
+    var step = niceStep(top), steps = Math.max(1, Math.ceil(top / step)), max = step * steps;
     var x = function (i) { return m.l + (n === 1 ? iw / 2 : i * iw / (n - 1)); };
     var y = function (v) { return m.t + ih - v / max * ih; };
     var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Andamento dei visitatori">';
-    for (var g = 0; g <= 4; g++) {
-      var gv = max * g / 4, gy = y(gv);
+    for (var g = 0; g <= steps; g++) {
+      var gv = step * g, gy = y(gv);
       s += '<line class="grid" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + gy + '" y2="' + gy + '"/>';
       s += '<text class="axis" x="' + (m.l - 8) + '" y="' + (gy + 4) + '" text-anchor="end">' + num(Math.round(gv)) + "</text>";
     }
