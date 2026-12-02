@@ -101,6 +101,18 @@ input[type=text], input[type=password] { width: 100%; font: inherit; color: var(
 .rows .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rows .sub { display: block; font-size: .85rem; color: var(--muted); white-space: normal; }
 .rows .n { font-variant-numeric: tabular-nums; color: var(--muted); }
+.rows li.open-row { display: block; padding: 0; }
+.row-btn { position: relative; display: flex; width: 100%; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 6px 30px 6px 8px; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.row-btn:hover { background: color-mix(in srgb, var(--line) 35%, transparent); }
+.row-btn .name { min-width: 0; }
+.rows .row-btn .chev { position: absolute; right: 10px; top: 14px; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
+.rows .row-btn[aria-expanded=true] .chev { transform: rotate(-135deg); top: 17px; }
+.more { margin: 4px 0 12px 12px; padding-left: 12px; border-left: 2px solid var(--gold-soft); }
+.more-title { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; margin: 6px 0 2px; }
+.sub-rows li { padding: 3px 8px; font-size: .95rem; }
+.visit-list { list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+.rows .visit-list li { display: block; padding: 4px 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+.rows .visit-list li:last-child { border-bottom: 0; }
 .tag { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; margin-right: 6px; }
 .empty { color: var(--muted); font-style: italic; padding: 6px 0; }
 
@@ -184,7 +196,7 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
     <div class="cols">
       <div class="card"><h2>Pagine e PDF</h2><p class="hint">Cosa guardano</p><ul class="rows" id="l-pages"></ul></div>
       <div class="card"><h2>Da dove arrivano</h2><p class="hint">Il sito o il link che li ha portati qui</p><ul class="rows" id="l-refs"></ul></div>
-      <div class="card"><h2>Paesi</h2><p class="hint">Dove si trovano</p><ul class="rows" id="l-locs"></ul></div>
+      <div class="card"><h2>Paesi</h2><p class="hint">Dove si trovano. Tocca un paese per i dettagli</p><ul class="rows" id="l-locs"></ul></div>
     </div>
 
     <div class="card visits">
@@ -313,7 +325,7 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
     $("dash-error").textContent = e && e.rate ? "Troppe richieste in poco tempo: riprova tra un minuto." : (e && e.msg) || "Qualcosa non ha funzionato.";
   }
 
-  var loadSeq = 0;
+  var loadSeq = 0, curQS = "";
   function load() {
     var seq = ++loadSeq;
     $("dash-error").textContent = "";
@@ -321,6 +333,7 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
     var startD = new Date(); startD.setHours(0, 0, 0, 0); startD.setDate(startD.getDate() - (days - 1));
     var prevStart = new Date(startD); prevStart.setDate(prevStart.getDate() - days);
     var qs = rangeQS(startD, end), pqs = rangeQS(prevStart, startD);
+    curQS = qs;
     Promise.all([
       api("stats/total?" + qs),
       api("stats/total?" + pqs),
@@ -338,7 +351,8 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
           renderRows("l-locs", locs.map(function (s, i) {
             var c = country(s.id || s.name), sub = regions && regions[i];
             return { name: esc(c.name) + c.flag +
-              (sub ? '<small class="sub">' + esc(sub) + "</small>" : ""), n: s.count };
+              (sub ? '<small class="sub">' + esc(sub) + "</small>" : ""), n: s.count,
+              code: /^[A-Z]{2}$/i.test(s.id || "") ? s.id.toUpperCase() : "" };
           }));
         }
         draw(null);
@@ -448,9 +462,49 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
     if (!rows.length) { el.innerHTML = '<li class="empty">Nessun dato in questo periodo</li>'; return; }
     var max = Math.max.apply(null, rows.map(function (r) { return r.n; }));
     el.innerHTML = rows.map(function (r) {
-      return '<li><span class="bar" style="width:' + (r.n / max * 100).toFixed(1) + '%"></span><span class="name">' + r.name + '</span><span class="n">' + num(r.n) + "</span></li>";
+      var inner = '<span class="bar" style="width:' + (r.n / max * 100).toFixed(1) + '%"></span><span class="name">' + r.name + '</span><span class="n">' + num(r.n) + "</span>";
+      if (!r.code) return "<li>" + inner + "</li>";
+      return '<li class="open-row" data-code="' + esc(r.code) + '"><button type="button" class="row-btn" aria-expanded="false">' + inner +
+        '<span class="chev" aria-hidden="true"></span></button><div class="more" hidden></div></li>';
     }).join("");
   }
+  // A country opens to show all its regions, and its latest visits from the visit-by-visit list.
+  $("l-locs").addEventListener("click", function (e) {
+    var btn = e.target.closest(".row-btn"); if (!btn) return;
+    var li = btn.parentNode, box = li.querySelector(".more"), open = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", String(!open)); box.hidden = open;
+    if (open || box.dataset.loaded === curQS) return;
+    box.dataset.loaded = curQS;
+    var code = li.dataset.code;
+    box.innerHTML = '<p class="small muted">Sto caricando…</p>';
+    api("stats/locations/" + encodeURIComponent(code) + "?limit=50&" + curQS).then(function (d) {
+      var regs = (d.stats || []).map(function (x) {
+        return { name: x.name && x.name !== "(unknown)" ? x.name : "Regione non registrata", n: x.count };
+      });
+      var max = Math.max.apply(null, regs.map(function (r) { return r.n; }).concat([1]));
+      var h = '<p class="more-title">Regioni</p><ul class="rows sub-rows">' + (regs.length ? regs.map(function (r) {
+        return '<li><span class="bar" style="width:' + (r.n / max * 100).toFixed(1) + '%"></span><span class="name">' + esc(r.name) + '</span><span class="n">' + num(r.n) + "</span></li>";
+      }).join("") : '<li class="empty">Nessun dato</li>') + "</ul>";
+      if (regs.some(function (r) { return r.name === "Regione non registrata"; }))
+        h += '<p class="small muted">Le regioni non registrate sono visite di prima che GoatCounter le raccogliesse, o indirizzi senza regione nota.</p>';
+      var visits = ((store.get(VISITS) || {}).rows || []).filter(function (v) { return (v.loc || "").slice(0, 2).toUpperCase() === code; }).slice(0, 8);
+      if (visits.length) {
+        h += '<p class="more-title">Ultime visite da qui</p><ul class="visit-list">' + visits.map(function (v) {
+          var dt = new Date(v.date);
+          return "<li><span class=\"muted\">" + esc(dt.toLocaleDateString("it-IT", { day: "numeric", month: "short" }) + " " + dt.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })) +
+            "</span> " + (v.pdf ? '<span class="tag">PDF</span>' : "") + esc(pageName(v.path, v.title)) +
+            (v.ref ? ' <span class="muted">da ' + esc(prettyRef(v.ref)) + "</span>" : "") + "</li>";
+        }).join("") + "</ul>";
+      } else {
+        h += '<p class="small muted">Per vedere anche pagine e provenienza di ogni visita da questo paese, premi “Aggiorna l\'elenco” nelle ultime visite.</p>';
+      }
+      box.innerHTML = h;
+    }).catch(function (err) {
+      box.dataset.loaded = "";
+      box.innerHTML = '<p class="small error">' + (err && err.rate ? "Troppe richieste: riprova tra poco." : "Non sono riuscito a caricare i dettagli.") + "</p>";
+    });
+  });
+
   function renderPages(hits) {
     hits = hits.slice().sort(function (a, b) { return b.count - a.count; }).slice(0, 12);
     renderRows("l-pages", hits.map(function (h) {
