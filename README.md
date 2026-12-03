@@ -42,3 +42,7 @@ Quando modifichi un testo in inglese (pagina principale, pubblicazioni, galleria
 Il sito conta le visite con [GoatCounter](https://www.goatcounter.com) (gratuito, senza cookie, nessun banner necessario). I dati si vedono su https://simonenota.goatcounter.com dopo aver fatto l'accesso. Anche le aperture dei PDF vengono contate. Il nome dell'account è impostato in `hugo.toml` alla voce `goatcounter`; lasciandolo vuoto il conteggio si spegne.
 
 La pagina privata https://simonenota.github.io/statistiche/ mostra gli stessi dati con la grafica del sito (grafico con settimana/mese/trimestre/anno, confronto con il periodo precedente, pagine, provenienze, paesi, ultime visite). Non è collegata da nessuna parte e non compare su Google; la prima volta chiede una chiave API di GoatCounter, che resta solo nel browser. Il file è `static/statistiche/index.html`.
+
+## Tema chiaro e scuro
+
+Il sito è chiaro dall'alba al tramonto e scuro di notte, secondo il luogo del visitatore. Il luogo è ricavato dal fuso orario del browser (la città principale del fuso), quindi non si chiede la posizione e nulla esce dal browser; alba e tramonto si calcolano con le formule NOAA. Se il visitatore preme il pulsante del tema, la sua scelta vale fino alla prossima alba o al prossimo tramonto, poi decide di nuovo il cielo. Con la pagina aperta, al tramonto il tema cambia da solo con una lenta dissolvenza. Il codice è in `assets/js/sun-theme.js`.

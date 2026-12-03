@@ -43,10 +43,10 @@
   {{- $person = merge $person (dict "alumniOf" $alumni) }}
   <script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
   {{- end }}
-  <script>
-    // Light is the default; apply the visitor's saved choice before the page paints.
-    try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
-  </script>
+  {{/* Light by day, dark by night, from the local sunrise and sunset; set before the page
+       paints, so it blocks for a moment (a small file, kept by the browser). */}}
+  {{ $sun := resources.Get "js/sun-theme.js" }}{{/* not minified: /statistiche/ loads it by this name */}}
+  <script src="{{ $sun.RelPermalink }}?v={{ substr (md5 $sun.Content) 0 10 }}"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
@@ -74,9 +74,10 @@
         var dark = root.dataset.theme === "dark";
         btn.querySelector(".label").textContent = dark ? btn.dataset.toLight : btn.dataset.toDark;
       }
+      var sky = window.sunTheme;
       function apply(dark) {
-        if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
-        try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+        if (sky) { sky.choose(dark); sky.paint(dark); }
+        else if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
         sync();
       }
       // Change between day and night: the new theme spreads from the toggle like a drop of
@@ -103,6 +104,25 @@
         t.finished.finally(function () { root.classList.remove("ink-turning"); });
       });
       sync();
+
+      // At sunrise or sunset, while the page is open, the theme follows the sky: a slow
+      // cross-fade, or at once with reduced motion. Checked again when the tab comes back
+      // (a sleeping laptop stops timers).
+      if (!sky) return;
+      var timer;
+      function follow() {
+        clearTimeout(timer);
+        var st = sky.state();
+        if (st.dark !== (root.dataset.theme === "dark")) {
+          var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var turn = function () { sky.paint(st.dark); sync(); };
+          if (calm || !document.startViewTransition || document.hidden) turn();
+          else { root.classList.add("sky-turning"); document.startViewTransition(turn).finished.finally(function () { root.classList.remove("sky-turning"); }); }
+        }
+        timer = setTimeout(follow, Math.min(Math.max(st.next - Date.now(), 0) + 1000, 6 * 36e5));
+      }
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) follow(); });
+      follow();
     })();
   </script>
   {{- with site.Params.goatcounter }}{{ if hugo.IsProduction }}
