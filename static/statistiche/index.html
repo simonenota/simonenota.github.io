@@ -271,7 +271,7 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
   function send(path, opts, attempt) {
     return fetch("https://" + cfg.code + ".goatcounter.com/api/v0/" + path, {
       method: opts.method || "GET",
-      headers: opts.body ? { "Authorization": "Bearer " + cfg.token, "Content-Type": "application/json" } : { "Authorization": "Bearer " + cfg.token },
+      headers: opts.body ? { "Authorization": "Bearer " + cfg.token, "Content-Type": "application/json" } : { "Authorization": "Bearer " + cfg.token, "Accept": "application/json" },
       body: opts.body ? JSON.stringify(opts.body) : undefined
     }).then(function (r) {
       if (r.status === 401 || r.status === 403) throw { auth: true };
@@ -279,7 +279,15 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
         if (attempt < 3 && path !== "export") return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return send(path, opts, attempt + 1); });
         throw { rate: true };
       }
-      if (!r.ok) return r.text().then(function (t) { throw { msg: t || r.statusText }; });
+      // GoatCounter sometimes answers "not found" or a server error for a moment: try once more.
+      if (!r.ok && attempt < 1 && path !== "export" && (r.status === 404 || r.status >= 500))
+        return new Promise(function (res) { setTimeout(res, 2000); }).then(function () { return send(path, opts, attempt + 1); });
+      if (!r.ok) return r.text().then(function (t) {
+        var detail = t; try { detail = JSON.parse(t).error || t; } catch (e) {}
+        if (/^\s*</.test(detail)) detail = r.statusText || "";
+        if (window.console) console.warn("GoatCounter", r.status, path, t);
+        throw { msg: "GoatCounter non ha risposto come previsto (" + r.status + (detail ? ", " + String(detail).slice(0, 120) : "") + "). Ricarica la pagina tra qualche secondo.", path: path };
+      });
       return opts.raw ? r : r.json();
     }, function () {
       // A refusal for too many requests can reach the page as a failed connection: wait and retry.
@@ -343,10 +351,14 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
       renderKpis(r[0], r[1]);
       renderChart(r[0].stats || [], r[1].stats || []);
       renderPages(r[2].hits || []);
-      return Promise.all([api("stats/toprefs?limit=12&" + qs), api("stats/locations?limit=12&" + qs)]).then(function (r2) {
+      // Each card on its own: if one answer fails, the other cards still fill.
+      var cardFail = function (id) { return function (e) { if (e && e.auth) throw e; $(id).innerHTML = '<li class="empty">Dati non disponibili ora: ricarica la pagina tra qualche secondo.</li>'; return null; }; };
+      var refs = api("stats/toprefs?limit=12&" + qs).then(function (d) {
+        if (seq === loadSeq) renderRows("l-refs", (d.stats || []).map(function (s) { return { name: esc(prettyRef(s.name)), n: s.count }; }));
+      }, cardFail("l-refs"));
+      var locsP = api("stats/locations?limit=12&" + qs).then(function (d) {
         if (seq !== loadSeq) return;
-        renderRows("l-refs", (r2[0].stats || []).map(function (s) { return { name: esc(prettyRef(s.name)), n: s.count }; }));
-        var locs = r2[1].stats || [];
+        var locs = d.stats || [];
         function draw(regions) {
           renderRows("l-locs", locs.map(function (s, i) {
             var c = country(s.id || s.name), sub = regions && regions[i];
@@ -363,7 +375,8 @@ td .clip { display: block; overflow: hidden; text-overflow: ellipsis; white-spac
             return (d.stats || []).map(function (x) { return x.name; }).filter(function (n) { return n && n !== "(unknown)"; }).join(", ");
           }, function () { return null; });
         })).then(function (regions) { if (seq === loadSeq) draw(regions); });
-      });
+      }, cardFail("l-locs"));
+      return Promise.all([refs, locsP]);
     }).catch(fail);
   }
 
