@@ -46,3 +46,11 @@ La pagina privata https://simonenota.github.io/statistiche/ mostra gli stessi da
 ## Tema chiaro e scuro
 
 Il sito è chiaro dall'alba al tramonto e scuro di notte, secondo il luogo del visitatore. Il luogo è ricavato dal fuso orario del browser (la città principale del fuso), quindi non si chiede la posizione e nulla esce dal browser; alba e tramonto si calcolano con le formule NOAA. Se il visitatore preme il pulsante del tema, la sua scelta vale fino alla prossima alba o al prossimo tramonto, poi decide di nuovo il cielo. Con la pagina aperta, al tramonto il tema cambia da solo con una lenta dissolvenza. Il codice è in `assets/js/sun-theme.js`.
+
+## Farsi trovare su Google
+
+Ogni pagina ha titolo, descrizione, indirizzo canonico, versioni EN/IT collegate (`hreflang`) e anteprima per i social (Open Graph). Il sito genera da solo `sitemap.xml` e `robots.txt`.
+
+- **Titolo e descrizione** della pagina principale: `seo_title` e `description` in cima a `content/_index.en.md` e `content/_index.it.md`.
+- **Dati strutturati** (schema.org: sito, pagina profilo, persona): `layouts/_default/baseof.html`, con i valori presi da `[params]` in `hugo.toml`.
+- **Profili collegati** (`sameAs` in `hugo.toml`): gli indirizzi dei tuoi profili accademici. Dicono a Google che quei profili e questo sito sono la stessa persona. Aggiungi solo profili veri e pubblici.

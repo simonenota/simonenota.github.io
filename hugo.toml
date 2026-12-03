@@ -21,6 +21,8 @@ enableRobotsTXT = true
 
 [params]
   author = "Simone Nota"
+  givenName = "Simone"
+  familyName = "Nota"
   # Visit statistics (GoatCounter, no cookies). The name chosen when signing up at
   # goatcounter.com: the dashboard is then at https://<name>.goatcounter.com.
   # Leave empty ("") to turn the counting off.

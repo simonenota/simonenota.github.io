@@ -24,24 +24,49 @@
   <meta property="og:description" content="{{ .Params.description }}">
   <meta property="og:locale" content="{{ if eq site.Language.Lang "it" }}it_IT{{ else }}en_GB{{ end }}">
   <meta property="og:image" content="{{ "images/simone.jpg" | absURL }}">
+  <meta property="og:image:alt" content="{{ site.Params.author }}">
   <meta name="twitter:card" content="summary">
   {{- if .IsHome }}
+  {{/* Structured data for search engines: the site (whose name Google shows above the
+       result), the home page as a profile page, and the person it is about. The
+       links in "sameAs" (hugo.toml) tell Google that those profiles are the same person. */}}
   {{- $p := site.Params }}
+  {{- $home := site.Home.Permalink }}
+  {{- $root := site.Home.Sites.Default.Home.Permalink }}{{/* the English home: one id for the person and the site in both languages */}}
   {{- $person := dict
-      "@context" "https://schema.org"
       "@type" "Person"
+      "@id" (printf "%s#person" $root)
       "name" $p.author
-      "url" site.Home.Permalink
+      "givenName" $p.givenName
+      "familyName" $p.familyName
+      "url" $home
       "image" ("images/simone.jpg" | absURL)
       "email" (printf "mailto:%s" $p.email)
       "jobTitle" $p.jobTitle
       "description" .Params.description
       "affiliation" (dict "@type" "Organization" "name" $p.affiliation "url" $p.affiliationURL)
+      "worksFor" (dict "@type" "Organization" "name" $p.affiliation "url" $p.affiliationURL)
       "knowsAbout" .Params.hero.areas
       "sameAs" $p.sameAs }}
   {{- $alumni := slice }}{{ range $p.alumniOf }}{{ $alumni = $alumni | append (dict "@type" "CollegeOrUniversity" "name" .) }}{{ end }}
   {{- $person = merge $person (dict "alumniOf" $alumni) }}
-  <script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
+  {{- $website := dict
+      "@type" "WebSite"
+      "@id" (printf "%s#website" $root)
+      "name" site.Title
+      "url" $root
+      "inLanguage" (slice "en" "it")
+      "publisher" (dict "@id" (printf "%s#person" $root)) }}
+  {{- $profile := dict
+      "@type" "ProfilePage"
+      "@id" (printf "%s#profile" $home)
+      "url" $home
+      "name" $title
+      "inLanguage" site.Language.LanguageCode
+      "isPartOf" (dict "@id" (index $website "@id"))
+      "mainEntity" (dict "@id" (index $person "@id")) }}
+  {{- $graph := dict "@context" "https://schema.org" "@graph" (slice $website $profile $person) }}
+  <script type="application/ld+json">{{ $graph | jsonify | safeJS }}</script>
   {{- end }}
   {{/* Light by day, dark by night, from the local sunrise and sunset; set before the page
        paints, so it blocks for a moment (a small file, kept by the browser). */}}
