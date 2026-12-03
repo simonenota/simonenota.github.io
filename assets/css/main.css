@@ -49,6 +49,8 @@
   -webkit-mask-image: radial-gradient(closest-side, #000 78%, rgb(0 0 0 / .6) 88%, transparent 100%);
   mask-image: radial-gradient(closest-side, #000 78%, rgb(0 0 0 / .6) 88%, transparent 100%);
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 0 0; mask-size: 0 0; }
+/* At sunrise or sunset with the page open, the theme changes by itself: a slow fade. */
+.sky-turning::view-transition-old(root), .sky-turning::view-transition-new(root) { animation-duration: 2.4s; animation-timing-function: ease-in-out; }
 html { scroll-behavior: smooth; scroll-padding-top: 110px; }
 body {
   margin: 0;
