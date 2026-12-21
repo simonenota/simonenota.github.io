@@ -43,6 +43,13 @@ Il sito conta le visite con [GoatCounter](https://www.goatcounter.com) (gratuito
 
 La pagina privata https://simonenota.github.io/statistiche/ mostra gli stessi dati con la grafica del sito (grafico con settimana/mese/trimestre/anno, confronto con il periodo precedente, pagine, provenienze, paesi, ultime visite). Non è collegata da nessuna parte e non compare su Google; la prima volta chiede una chiave API di GoatCounter, che resta solo nel browser. Il file è `static/statistiche/index.html`.
 
+## Fluidità
+
+- I caratteri (Cormorant Garamond ed EB Garamond, licenza SIL Open Font) sono in `static/fonts/`: il testo non cambia forma né posizione dopo essere apparso, e nessun visitatore passa da Google per scaricarli.
+- Durante lo scorrimento la linea a matita non viene ridisegnata: una finestra scorrevole la scopre (script in `layouts/index.html`). Le immagini di ricerca seguono lo scorrimento tramite il CSS.
+- Il passaggio tra pagine è una dissolvenza (`@view-transition` in `main.css`) e il cambio di lingua mantiene il punto di lettura (script in `layouts/_default/baseof.html`).
+- Con "riduci movimento" attivo tutto questo si spegne.
+
 ## Tema chiaro e scuro
 
 Il sito è chiaro dall'alba al tramonto e scuro di notte, secondo il luogo del visitatore. Il luogo è ricavato dal fuso orario del browser (la città principale del fuso), quindi non si chiede la posizione e nulla esce dal browser; alba e tramonto si calcolano con le formule NOAA. Se il visitatore preme il pulsante del tema, la sua scelta vale fino alla prossima alba o al prossimo tramonto, poi decide di nuovo il cielo. Con la pagina aperta, al tramonto il tema cambia da solo con una lenta dissolvenza. Il codice è in `assets/js/sun-theme.js`.

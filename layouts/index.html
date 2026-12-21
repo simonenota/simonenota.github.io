@@ -192,7 +192,9 @@
       }, { threshold: 0.3 });
       strips.forEach(function (s) { io.observe(s); });
       if (owl) io.observe(owl);
-      /* Gentle drift while scrolling: the picture moves a little slower than the page. */
+      /* Gentle drift while scrolling: the picture moves a little slower than the page. Only where
+         the style sheet cannot tie it to the scroll by itself. */
+      if (window.CSS && CSS.supports && CSS.supports('animation-timeline: view()')) return;
       var waiting = false;
       function drift() {
         waiting = false;
@@ -222,7 +224,7 @@
       var scene = stage.querySelector('.scene'), img = scene.querySelector('.scene-img');
       if (!img || cards.length < 2 || cards.length !== arts.length) return;
       var still = !img.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-      var cur = 0, until = 0, driftAnim = null;
+      var cur = 0, busy = false, next = -1, driftAnim = null;
       stage.classList.add('on');
       arts.forEach(function (a) { var h = a.querySelector('h3'); if (h) h.tabIndex = -1; });
 
@@ -274,8 +276,16 @@
         });
       }
 
+      function free() {
+        busy = false;
+        var i = next; next = -1;
+        if (i >= 0) select(i, false);
+      }
+
       function select(i, fromKey) {
-        if (i === cur || performance.now() < until) return;
+        /* A card picked while another is still opening is not lost: it opens right after. */
+        if (busy) { next = i; return; }
+        if (i === cur) return;
         var card = cards[i], url = card.dataset.scene, back = cur;
         arts[cur].classList.remove('is-on'); arts[i].classList.add('is-on');
         cur = i;
@@ -284,7 +294,7 @@
         var s = stage.getBoundingClientRect(), from = card.querySelector('.card-frame img').getBoundingClientRect();
         if (s.top < 0) stage.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
         if (still || !url) { swapCards(i, back, false); if (url) img.src = url; return; }
-        until = performance.now() + 4000;
+        busy = true;
 
         /* The chosen card lets go of its picture... */
         var fade = card.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.97)' }], { duration: 260, easing: 'ease', fill: 'forwards' });
@@ -322,11 +332,11 @@
           if (cv) cv.animate(soft, o);
           box.animate(inner, o).onfinish = function () {
             img.src = url;
-            var done = function () { drift(); layer.remove(); until = 0; };
+            var done = function () { drift(); layer.remove(); free(); };
             if (img.decode) img.decode().then(done, done); else done();
           };
         }
-        var skip = function () { img.src = url; until = 0; };
+        var skip = function () { img.src = url; free(); };
         if (pic.decode) pic.decode().then(grow, skip); else { pic.onload = grow; pic.onerror = skip; }
       }
 
@@ -338,7 +348,9 @@
   <script>
     /* A pencil line leaves the drawing round the portrait and runs down the page: a faint
        construction line first, then the pencil goes over it as the reader scrolls, and marks a
-       compass point beside each section title. */
+       compass point beside each section title. While the page scrolls only the first curve is
+       redrawn: the long stroke is uncovered by a sliding window (see main.css), and the point
+       follows the scroll with a little of the give of a hand. */
     (function () {
       var main = document.getElementById('top');
       var motif = document.querySelector('.motif');
@@ -348,7 +360,8 @@
       var NS = 'http://www.w3.org/2000/svg';
       var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       var root = document.documentElement;
-      var svg, line, pen, nodes = [], table = [], total = 0, queued = false;
+      var layer, head, win, tail, pen, nodes = [], table = [], total = 0, headLen = 0, bottom = 0, topY = 0;
+      var at = -1, running = false, stamp = 0, sign = '';
 
       function el(name, attrs, parent) {
         var e = document.createElementNS(NS, name);
@@ -367,22 +380,42 @@
         el('circle', { 'class': 't-dot', cx: x, cy: y, r: r * 0.4 }, g);
         nodes.push({ g: g, y: y });
       }
-      /* The same course traced by hand: sampled along its length and nudged sideways by a slow tremor. */
-      function hand(base, len, seed, amp, shift) {
-        var pts = [];
-        for (var l = 0; l <= len + 3.9; l += 4) {
-          var at = Math.min(l, len), a = base.getPointAtLength(at);
-          var p = base.getPointAtLength(Math.min(len, at + 1)), q = base.getPointAtLength(Math.max(0, at - 1));
-          var dx = p.x - q.x, dy = p.y - q.y, n = Math.sqrt(dx * dx + dy * dy) || 1;
-          var o = shift + amp * (0.6 * Math.sin(at / 61 + seed) + 0.3 * Math.sin(at / 23 + seed * 2.1) + 0.15 * Math.sin(at / 9.7 + seed * 3.7));
-          pts.push((a.x - dy / n * o).toFixed(1) + ' ' + (a.y + dx / n * o).toFixed(1));
+      /* The course as points every 4px: the curves (each eight numbers), then straight down to "end". */
+      function course(curves, gx, end) {
+        var fine = [], l = 0, prev = null;
+        function add(x, y) {
+          if (prev) l += Math.hypot(x - prev.x, y - prev.y);
+          prev = { l: l, x: x, y: y }; fine.push(prev);
         }
-        return 'M' + pts.join('L');
+        curves.forEach(function (b, k) {
+          for (var n = k ? 1 : 0; n <= 240; n++) {
+            var t = n / 240, u = 1 - t, a0 = u * u * u, a1 = 3 * u * u * t, a2 = 3 * u * t * t, a3 = t * t * t;
+            add(a0 * b[0] + a1 * b[2] + a2 * b[4] + a3 * b[6], a0 * b[1] + a1 * b[3] + a2 * b[5] + a3 * b[7]);
+          }
+        });
+        headLen = l;
+        add(gx, end);
+        var out = [], k = 1;
+        for (var s = 0; s <= l + 3.9; s += 4) {
+          var d = Math.min(s, l);
+          while (k < fine.length - 1 && fine[k].l < d) k++;
+          var p = fine[k - 1], q = fine[k], span = q.l - p.l || 1, f = (d - p.l) / span;
+          out.push({ l: d, x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f, dx: (q.x - p.x) / span, dy: (q.y - p.y) / span });
+        }
+        return out;
+      }
+      /* The same course traced by hand: nudged sideways by a slow tremor. */
+      function hand(pts, seed, amp) {
+        return pts.map(function (p) {
+          var o = amp * (0.6 * Math.sin(p.l / 61 + seed) + 0.3 * Math.sin(p.l / 23 + seed * 2.1) + 0.15 * Math.sin(p.l / 9.7 + seed * 3.7));
+          return [p.l, p.x - p.dy * o, p.y + p.dx * o];
+        });
+      }
+      function path(pts) {
+        return 'M' + pts.map(function (p) { return p[1].toFixed(1) + ' ' + p[2].toFixed(1); }).join('L');
       }
 
       function build() {
-        if (svg) svg.remove();
-        nodes = []; table = [];
         var W = main.clientWidth;
         var wrap = research.querySelector('.wrap');
         var wb = box(wrap);
@@ -402,14 +435,12 @@
         var y2 = h0.y + 14;
         if (corner && y2 - c.y < 30) { corner = false; root.classList.remove('thread-corner'); h0 = box(heads[0]); y2 = h0.y + 14; }
         var end = box(owl).y - 30;
-        var d;
+        var curves;
         if (wide) {
           if (corner) {
             /* On along the square's bottom edge, then down into the margin beside Research. */
             var dy = y2 - c.y;
-            d = 'M' + c.x + ' ' + c.y +
-                'C' + (c.x - (c.x - gx) * 0.55) + ' ' + c.y + ' ' + gx + ' ' + (c.y + dy * 0.2) + ' ' + gx + ' ' + y2 +
-                'L' + gx + ' ' + end;
+            curves = [[c.x, c.y, c.x - (c.x - gx) * 0.55, c.y, gx, c.y + dy * 0.2, gx, y2]];
           } else {
             /* Where the text runs lower than the drawing, the corner would cut across it: leave from under the motto instead. */
             var cap = motif.querySelector('.motto'), cb = cap && box(cap);
@@ -417,58 +448,93 @@
             var s = { x: W / 2, y: Math.min(Math.max(box(research).y, p0.y + 36), y2 - 16) };
             var dy0 = s.y - p0.y;
             if (dy0 < 24) wide = false;
-            else d = 'M' + p0.x + ' ' + p0.y +
-                'C' + p0.x + ' ' + (p0.y + dy0 * 0.75) + ' ' + (s.x + (p0.x - s.x) * 0.45) + ' ' + s.y + ' ' + s.x + ' ' + s.y +
-                'C' + (s.x - (s.x - gx) * 0.55) + ' ' + s.y + ' ' + gx + ' ' + (s.y + (y2 - s.y) * 0.3) + ' ' + gx + ' ' + y2 +
-                'L' + gx + ' ' + end;
+            else curves = [
+              [p0.x, p0.y, p0.x, p0.y + dy0 * 0.75, s.x + (p0.x - s.x) * 0.45, s.y, s.x, s.y],
+              [s.x, s.y, s.x - (s.x - gx) * 0.55, s.y, gx, s.y + (y2 - s.y) * 0.3, gx, y2]
+            ];
           }
         }
         if (!wide) {
           /* Phone: the drawing sits above the text, so the thread leaves its left edge for the margin. */
           var q = { x: m.x + m.w * 0.02, y: m.y + m.h / 2 };
-          d = 'M' + q.x + ' ' + q.y + 'C' + q.x + ' ' + (q.y + 30) + ' ' + gx + ' ' + (q.y + 36) + ' ' + gx + ' ' + (q.y + 70) + 'L' + gx + ' ' + end;
+          curves = [[q.x, q.y, q.x, q.y + 30, gx, q.y + 36, gx, q.y + 70]];
         }
         root.classList.toggle('thread-wide', wide);
 
-        svg = el('svg', { 'class': 'thread', width: W, height: end + 40, 'aria-hidden': 'true', focusable: 'false' });
-        main.insertBefore(svg, main.firstChild);
-        var base = el('path', { d: d }, svg), len = base.getTotalLength();
-        var d1 = hand(base, len, 0.3, 0.9, 0);
-        base.remove();
-        line = el('path', { 'class': 't-line', d: d1 }, svg);
-        var small = W < 700 ? 0.75 : 1;
-        heads.forEach(function (h) { var b = box(h); mark(svg, gx, b.y + 14, 4.5 * small); });
-        mark(svg, gx, end, 5 * small);
-        pen = el('circle', { 'class': 't-tip', r: 1.6 }, svg);
+        /* Nothing has moved since the last time: keep the line as it is. */
+        topY = main.getBoundingClientRect().top + window.scrollY;
+        var ys = heads.map(function (h) { return box(h).y + 14; });
+        var now = [W, gx, end, curves, ys].join();
+        if (now === sign) { go(); return; }
+        sign = now;
+        if (layer) layer.remove();
+        nodes = [];
 
-        total = line.getTotalLength();
-        line.style.strokeDasharray = total + ' ' + total;
-        for (var l = 0; l <= total; l += 6) { var pt = line.getPointAtLength(l); table.push([l, pt.x, pt.y]); }
-        var last = line.getPointAtLength(total); table.push([total, last.x, last.y]);
+        var all = hand(course(curves, gx, end), 0.3, 0.9), cut = Math.ceil(headLen / 4);
+        table = all; total = all[all.length - 1][0]; headLen = all[cut][0]; bottom = end + 40;
+        layer = document.createElement('div');
+        layer.className = 'thread'; layer.setAttribute('aria-hidden', 'true');
+        var size = { width: W, height: bottom, focusable: 'false' };
+        var first = el('svg', { width: W, height: Math.ceil(all[cut][2]) + 4, focusable: 'false' }, layer);
+        head = el('path', { 'class': 't-line', d: path(all.slice(0, cut + 1)) }, first);
+        var hl = head.getTotalLength();
+        head.dataset.k = hl / headLen;
+        head.style.strokeDasharray = hl + ' ' + hl;
+        win = document.createElement('div'); win.className = 't-window';
+        win.style.width = (gx + 8) + 'px'; win.style.height = bottom + 'px';
+        layer.appendChild(win);
+        tail = el('svg', { width: gx + 8, height: bottom, focusable: 'false' }, win);
+        el('path', { 'class': 't-line', d: path(all.slice(cut)) }, tail);
+        var marks = el('svg', size, layer), small = W < 700 ? 0.75 : 1;
+        ys.forEach(function (y) { mark(marks, gx, y, 4.5 * small); });
+        mark(marks, gx, end, 5 * small);
+        pen = document.createElement('div'); pen.className = 't-tip';
+        layer.appendChild(pen);
+        main.insertBefore(layer, main.firstChild);
         root.classList.add('thread-on');
-        draw();
+        at = goal(); draw();
       }
 
-      function draw() {
-        queued = false;
-        if (!table.length) return;
-        var tip = still ? Infinity : window.innerHeight * 0.62 - main.getBoundingClientRect().top;
-        var lo = 0, hi = table.length - 1;
-        if (tip >= table[hi][2]) lo = hi;
-        else while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (table[mid][2] <= tip) lo = mid; else hi = mid; }
-        var t = table[lo];
-        line.style.strokeDashoffset = total - t[0];
-        pen.setAttribute('cx', t[1]); pen.setAttribute('cy', t[2]);
-        pen.style.display = still || t[0] >= total - 1 ? 'none' : '';
-        nodes.forEach(function (n) { n.g.classList.toggle('lit', n.y <= t[2] + 1); });
+      /* How far along the line the pencil should be: where it meets a height just below mid-screen. */
+      function goal() {
+        if (still) return total;
+        var y = document.documentElement.clientHeight * 0.62 + window.scrollY - topY, lo = 0, hi = table.length - 1;
+        if (y >= table[hi][2]) return total;
+        if (y <= table[0][2]) return 0;
+        while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (table[mid][2] <= y) lo = mid; else hi = mid; }
+        var a = table[lo], b = table[hi];
+        return a[0] + (b[0] - a[0]) * Math.min(1, Math.max(0, (y - a[2]) / (b[2] - a[2] || 1)));
       }
-      function later() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
+      function draw() {
+        var n = Math.min(table.length - 2, Math.floor(at / 4)), a = table[n], b = table[n + 1], f = Math.min(1, (at - a[0]) / (b[0] - a[0] || 1));
+        var x = a[1] + (b[1] - a[1]) * f, y = a[2] + (b[2] - a[2]) * f;
+        var off = Math.max(0, headLen - at) * head.dataset.k;
+        if (head.off !== off) { head.off = off; head.style.strokeDashoffset = off; }
+        var hidden = at <= headLen ? bottom : at >= total - 0.5 ? 0 : bottom - y;
+        win.style.transform = 'translateY(' + -hidden + 'px)';
+        tail.style.transform = 'translateY(' + hidden + 'px)';
+        pen.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+        pen.style.opacity = still || at >= total - 1 ? 0 : 1;
+        nodes.forEach(function (n) { var lit = n.y <= y + 1; if (lit !== n.lit) { n.lit = lit; n.g.classList.toggle('lit', lit); } });
+      }
+      /* Each frame closes part of the distance, the same at 60 or 120 frames a second; at rest it stops. */
+      function step(t) {
+        var to = goal(), dt = Math.min(50, stamp ? t - stamp : 16);
+        stamp = t;
+        at += (to - at) * (1 - Math.exp(-dt / 90));
+        if (Math.abs(to - at) < 0.3) { at = to; running = false; stamp = 0; }
+        draw();
+        if (running) requestAnimationFrame(step);
+      }
+      function go() { if (!running && table.length && !still) { running = true; requestAnimationFrame(step); } }
 
       var timer;
       function rebuild() { clearTimeout(timer); timer = setTimeout(build, 120); }
       build();
-      window.addEventListener('scroll', later, { passive: true });
-      window.addEventListener('resize', rebuild);
+      window.addEventListener('scroll', go, { passive: true });
+      /* A phone's address bar sliding away changes the height of the window, not the page. */
+      var width = window.innerWidth;
+      window.addEventListener('resize', function () { if (window.innerWidth !== width) { width = window.innerWidth; rebuild(); } });
       if (window.ResizeObserver) new ResizeObserver(rebuild).observe(main);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);
       window.addEventListener('load', rebuild);
