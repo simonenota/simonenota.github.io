@@ -45,30 +45,85 @@
           if (!dlg || !dlg.showModal) return; // very old browsers just open the picture
           var links = Array.prototype.slice.call(document.querySelectorAll(".gallery a.zoom"));
           var img = document.getElementById("lb-img"), cap = document.getElementById("lb-cap"), cur = 0;
-          function show(i) {
+          var calm = !img.animate || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+          var EASE = "cubic-bezier(.3, 0, .15, 1)", turn = 0, closing = false;
+          function thumb(i) { return links[(i + links.length) % links.length].querySelector("img"); }
+          function put(i) {
             cur = (i + links.length) % links.length;
-            var a = links[cur], text = a.parentNode.querySelector("figcaption").textContent;
+            var a = links[cur], text = a.parentNode.querySelector("figcaption").textContent, small = thumb(cur);
+            /* The small picture, already here, stands in until the large one has arrived. */
+            img.style.backgroundImage = 'url("' + (small.currentSrc || small.src) + '")';
             img.src = a.getAttribute("href"); img.alt = text; cap.textContent = text;
+            [cur + 1, cur - 1].forEach(function (k) { new Image().src = links[(k + links.length) % links.length].getAttribute("href"); });
+          }
+          /* From the small picture's place to the large one's, or back. */
+          function flight() {
+            var a = thumb(cur).getBoundingClientRect(), b = img.getBoundingClientRect();
+            var k = a.width / b.width;
+            return "translate(" + (a.left + a.width / 2 - b.left - b.width / 2) + "px," + (a.top + a.height / 2 - b.top - b.height / 2) + "px) scale(" + k + ")";
+          }
+          function open(i) {
+            put(i); dlg.showModal();
+            if (!calm) img.animate([{ transform: flight() }, { transform: "none" }], { duration: 420, easing: EASE });
+          }
+          function close() {
+            if (closing) return;
+            if (calm) { dlg.close(); return; }
+            closing = true; turn++;
+            var box = thumb(cur).getBoundingClientRect();
+            if (box.top < 0 || box.bottom > window.innerHeight) links[cur].scrollIntoView({ block: "center", behavior: "instant" });
+            dlg.classList.add("closing");
+            var from = getComputedStyle(img).transform;
+            img.animate([{ transform: from }, { transform: (img.style.transform = "", flight()) }], { duration: 320, easing: EASE, fill: "forwards" })
+              .onfinish = function () { dlg.close(); };
+          }
+          /* The next picture comes in from the side it was called from, while the other leaves. */
+          function go(by) {
+            if (closing) return;
+            if (calm) { put(cur + by); return; }
+            var mine = ++turn, from = getComputedStyle(img).transform, side = by > 0 ? -1 : 1;
+            img.style.transform = "";
+            img.animate([{ transform: from, opacity: 1 }, { transform: "translateX(" + side * 70 + "px)", opacity: 0 }], { duration: 130, easing: "ease-in", fill: "forwards" })
+              .onfinish = function () {
+                if (mine !== turn) return;
+                this.cancel(); put(cur + by);
+                img.animate([{ transform: "translateX(" + -side * 70 + "px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.15, .7, .2, 1)" });
+              };
           }
           links.forEach(function (a, i) {
-            a.addEventListener("click", function (e) { e.preventDefault(); show(i); dlg.showModal(); });
+            a.addEventListener("click", function (e) { e.preventDefault(); open(i); });
           });
           dlg.addEventListener("click", function (e) {
             var b = e.target.closest("[data-lb]");
-            if (b) { var k = b.dataset.lb; if (k === "close") dlg.close(); else show(cur + (k === "next" ? 1 : -1)); }
-            else if (e.target === dlg || e.target.tagName === "FIGURE") dlg.close();
+            if (b) { var k = b.dataset.lb; if (k === "close") close(); else go(k === "next" ? 1 : -1); }
+            else if (e.target === dlg || e.target.tagName === "FIGURE") close();
           });
           dlg.addEventListener("keydown", function (e) {
-            if (e.key === "ArrowRight") show(cur + 1);
-            if (e.key === "ArrowLeft") show(cur - 1);
+            if (e.key === "ArrowRight") go(1);
+            if (e.key === "ArrowLeft") go(-1);
           });
-          dlg.addEventListener("close", function () { if (links[cur]) links[cur].focus(); });
+          dlg.addEventListener("cancel", function (e) { if (e.cancelable) { e.preventDefault(); close(); } });
+          dlg.addEventListener("close", function () {
+            dlg.classList.remove("closing"); closing = false; img.style.transform = "";
+            img.getAnimations && img.getAnimations().forEach(function (a) { a.cancel(); });
+            if (links[cur]) links[cur].focus();
+          });
+          /* On a phone the picture follows the finger, and goes back if the swipe is short. */
           var x0 = null;
-          dlg.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-          dlg.addEventListener("touchend", function (e) {
-            if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
-            if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
-          });
+          dlg.addEventListener("touchstart", function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+          dlg.addEventListener("touchmove", function (e) {
+            if (e.touches.length > 1) { x0 = null; img.style.transform = ""; }
+            if (x0 !== null && !calm && !closing) img.style.transform = "translateX(" + (e.touches[0].clientX - x0) + "px)";
+          }, { passive: true });
+          function release(dx) {
+            x0 = null;
+            if (Math.abs(dx) > 50) { go(dx < 0 ? 1 : -1); return; }
+            if (calm || closing || !img.style.transform) return;
+            img.animate([{ transform: img.style.transform }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2, .7, .2, 1)" });
+            img.style.transform = "";
+          }
+          dlg.addEventListener("touchend", function (e) { if (x0 !== null) release(e.changedTouches[0].clientX - x0); });
+          dlg.addEventListener("touchcancel", function () { if (x0 !== null) release(0); });
         })();
       </script>
     </div>
