@@ -1,24 +1,3 @@
-/* The two typefaces, served by the site itself: they arrive with the page, so the text does not
-   change shape and move after it has been drawn (and no visitor is sent to Google for them). */
-@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500 700; font-display: swap; src: url("../fonts/cormorant-garamond-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500 700; font-display: swap; src: url("../fonts/cormorant-garamond.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500 700; font-display: swap; src: url("../fonts/cormorant-garamond-italic-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500 700; font-display: swap; src: url("../fonts/cormorant-garamond-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/eb-garamond-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/eb-garamond.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400 600; font-display: swap; src: url("../fonts/eb-garamond-italic-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400 600; font-display: swap; src: url("../fonts/eb-garamond-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-
-/* On a slow connection the text shows first in a font the device already has, set to the same width
-   (Times, or Noto Serif on Android), so that lines break in the same places when the typefaces arrive. */
-@font-face { font-family: "Cormorant Times"; font-style: normal; src: local("Times New Roman"), local("Liberation Serif"); size-adjust: 97.1%; }
-@font-face { font-family: "Cormorant Times"; font-style: italic; src: local("Times New Roman Italic"), local("Liberation Serif Italic"); size-adjust: 87.4%; }
-@font-face { font-family: "Cormorant Noto"; font-style: normal; src: local("Noto Serif"); size-adjust: 82.3%; }
-@font-face { font-family: "Cormorant Noto"; font-style: italic; src: local("Noto Serif Italic"); size-adjust: 76.5%; }
-@font-face { font-family: "EB Times"; font-style: normal; src: local("Times New Roman"), local("Liberation Serif"); size-adjust: 93.9%; }
-@font-face { font-family: "EB Times"; font-style: italic; src: local("Times New Roman Italic"), local("Liberation Serif Italic"); size-adjust: 90.9%; }
-@font-face { font-family: "EB Noto"; font-style: normal; src: local("Noto Serif"); size-adjust: 79.6%; }
-@font-face { font-family: "EB Noto"; font-style: italic; src: local("Noto Serif Italic"); size-adjust: 79.6%; }
 :root {
   /* Size of the photo with its circles on the home page (computer / phone). */
   --portrait-size: 520px;
@@ -48,8 +27,8 @@
   --panel: #2A211A; --panel-2: #4A3526;
   --panel-ink: #F6EFE2;
   --panel-muted: #D3C7B5;
-  --font-display: "Cormorant Garamond", "Cormorant Times", "Cormorant Noto", Garamond, "Times New Roman", serif;
-  --font-body: "EB Garamond", "EB Times", "EB Noto", Garamond, Georgia, serif;
+  --font-display: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  --font-body: "EB Garamond", Garamond, Georgia, serif;
 }
 /* Light is the default. Dark (night blue with gold) only when the visitor picks it with the toggle. */
 :root[data-theme="dark"] {
@@ -72,18 +51,7 @@
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 0 0; mask-size: 0 0; }
 /* At sunrise or sunset with the page open, the theme changes by itself: a slow fade. */
 .sky-turning::view-transition-old(root), .sky-turning::view-transition-new(root) { animation-duration: 2.4s; animation-timing-function: ease-in-out; }
-/* From one page to another (home, gallery, English, Italian) the old page melts into the new one,
-   while the header stays where it is. Browsers without it simply change page. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; types: page; }
-}
-html:active-view-transition-type(page) header.site { view-transition-name: site-header; }
-html:active-view-transition-type(page)::view-transition-group(*) { animation-duration: .4s; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
-html:active-view-transition-type(page)::view-transition-old(root), html:active-view-transition-type(page)::view-transition-new(root) { animation-duration: .4s; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
-html { scroll-padding-top: 110px; }
-/* Links glide to their section only once the page is there (class set by script): arriving from
-   another page at a section, the page opens at that section instead of running down to it. */
-html.ready { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 110px; }
 body {
   margin: 0;
   background: var(--bg);
@@ -123,7 +91,6 @@ nav.main a {
   text-decoration: none; font-size: 0.93rem; font-weight: 500; color: var(--muted);
   padding: 8px 12px; border-radius: 999px; white-space: nowrap;
 }
-nav.main a, .tool, .btn { transition: color .25s ease, background-color .25s ease, border-color .25s ease, transform .25s ease, box-shadow .25s ease; }
 nav.main a:hover { color: var(--ink); background: var(--teal-tint); }
 .tools { display: flex; gap: 8px; align-items: center; }
 .tool {
@@ -154,7 +121,7 @@ nav.main { margin-left: auto; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .btn {
   display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 0.97rem;
-  padding: 12px 20px; border-radius: 10px; border: 1.5px solid var(--ink);
+  padding: 12px 20px; border-radius: 10px; border: 1.5px solid var(--ink); transition: transform .15s ease;
 }
 .btn:hover { transform: translateY(-2px); }
 .btn.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--btn-ink); }
@@ -204,17 +171,8 @@ section.block { padding-block: clamp(48px, 7vw, 88px); border-top: 1px solid var
 .strip img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
   scale: 1.14; translate: var(--px, 0%) var(--py, 0%);
-  transition: scale 2.4s cubic-bezier(.2, .7, .2, 1);
+  transition: scale 2.4s cubic-bezier(.2, .7, .2, 1), translate .3s linear;
 }
-/* The drift is tied to the scroll by the browser itself, so it never lags behind the finger;
-   where that is not supported, the page script moves the pictures. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .strip { view-timeline: --strip block; }
-    .strip img { animation: strip-drift linear both; animation-timeline: --strip; }
-  }
-}
-@keyframes strip-drift { from { translate: -3% 5%; } to { translate: 3% -5%; } }
 .strip-frame::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; translate: -110% 0;
   background: linear-gradient(110deg, transparent 32%, rgb(255 255 255 / .42) 48%, rgb(255 255 255 / .12) 56%, transparent 70%);
@@ -282,8 +240,6 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 footer strong { color: var(--ink); }
 
 @media (max-width: 780px) {
-  /* The blur behind the header is hardly visible, but a phone pays for it at every frame of a scroll. */
-  header.site { background: color-mix(in srgb, var(--bg) 97%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .hero .wrap, .strand, .pub { grid-template-columns: minmax(0, 1fr); }
   .motif { max-width: var(--portrait-size-phone); order: -1; justify-self: start; }
   nav.main { order: 3; width: 100%; margin-left: -12px; }
@@ -292,8 +248,8 @@ footer strong { color: var(--ink); }
   body { font-size: 16.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html.ready { scroll-behavior: auto; }
-  nav.main a, .tool, .btn { transition: none; }
+  html { scroll-behavior: auto; }
+  .btn { transition: none; }
 }
 
 /* AI Fun gallery page */
@@ -307,26 +263,18 @@ footer a { color: var(--ink); font-weight: 500; text-underline-offset: 3px; }
 
 /* Gallery viewer: pictures open almost full screen */
 .gallery a.zoom { display: block; border-radius: 12px; cursor: zoom-in; }
-.gallery a.zoom img { transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
+.gallery a.zoom img { transition: transform .2s ease; }
 .gallery a.zoom:hover img { transform: scale(1.02); }
 .lightbox {
   width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
-  background: none; color: #F2F4FA; overflow: hidden; touch-action: pan-y pinch-zoom;
+  background: rgb(8 12 24 / 0.94); color: #F2F4FA;
 }
-/* The dark comes up and goes down while the picture grows out of its place in the gallery and returns to it. */
-.lightbox::backdrop { background: rgb(8 12 24 / 0.94); animation: lb-dark .38s ease both; }
-.lightbox.closing::backdrop { animation: lb-light .3s ease both; }
-.lightbox figcaption, .lb-btn { animation: lb-dark .3s .16s ease both; }
-.lightbox.closing figcaption, .lightbox.closing .lb-btn { animation: lb-light .15s ease both; }
-@keyframes lb-dark { from { opacity: 0; } }
-@keyframes lb-light { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .lightbox::backdrop, .lightbox figcaption, .lb-btn { animation: none !important; } }
+.lightbox::backdrop { background: rgb(8 12 24 / 0.94); }
 .lightbox figure {
   margin: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
   padding: max(56px, env(safe-area-inset-top, 0px)) max(64px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(64px, env(safe-area-inset-left, 0px));
 }
-/* Its size is known before the large picture arrives; until then the small one shows in its place. */
-.lightbox img { display: block; width: min(100%, 100dvh - 140px, 1024px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 10px; background: center / contain no-repeat; }
+.lightbox img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 140px); aspect-ratio: 1; object-fit: contain; border-radius: 10px; }
 .lightbox figcaption { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; text-align: center; max-width: 60ch; }
 .lb-btn {
   position: absolute; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
@@ -504,19 +452,13 @@ section.block::before {
 /* The pencil line (drawn by the page script; absent without it), in the ink of the drawing:
    a single stroke that draws itself as the page scrolls, with no guide ahead of it,
    and a compass point at each section title. */
-.thread { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
-.thread svg { position: absolute; left: 0; top: 0; overflow: visible; }
-/* The long stroke down the margin is drawn once and uncovered by a window that slides down over it
-   (window and stroke move in opposite ways, so the stroke stays still): nothing is redrawn while scrolling. */
-.thread .t-window { position: absolute; left: 0; top: 0; overflow: hidden; }
-.thread .t-window .t-line { stroke-linecap: butt; }
-.thread .t-window, .thread .t-window svg, .thread .t-tip { will-change: transform; }
+.thread { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; overflow: visible; }
 .thread path { fill: none; stroke: var(--sketch); stroke-linecap: round; stroke-linejoin: round; }
 .thread .t-line { stroke-width: 1.25; stroke-opacity: .85; }
 .thread .t-ring { fill: var(--bg); stroke: var(--sketch); stroke-width: 1; }
 .thread .t-dot { fill: var(--sketch); opacity: 0; transition: opacity .5s ease; }
 .thread .lit .t-dot { opacity: 1; }
-.thread .t-tip { position: absolute; left: -1.6px; top: -1.6px; width: 3.2px; height: 3.2px; border-radius: 50%; background: var(--sketch); }
+.thread .t-tip { fill: var(--sketch); }
 @media (prefers-reduced-motion: reduce) { .thread .t-dot { transition: none; } }
 @media print { .thread, html::before { display: none; } }
 

@@ -72,23 +72,9 @@
        paints, so it blocks for a moment (a small file, kept by the browser). */}}
   {{ $sun := resources.Get "js/sun-theme.js" }}{{/* not minified: /statistiche/ loads it by this name */}}
   <script src="{{ $sun.RelPermalink }}?v={{ substr (md5 $sun.Content) 0 10 }}"></script>
-  {{/* The typefaces of the first screen, asked for at once (declared in main.css). */}}
-  {{- range slice "eb-garamond" "cormorant-garamond" "cormorant-garamond-italic" }}
-  <link rel="preload" href="{{ printf "fonts/%s.woff2" . | relURL }}" as="font" type="font/woff2" crossorigin>
-  {{- end }}
-  {{/* The gallery and the other language are fetched when the visitor is about to open them. */}}
-  <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.pdf"}}]},"eagerness":"moderate"}]}</script>
-  <script>
-    /* Changing language keeps the place in the page (see the script at the end of the page):
-       the new page waits to show until it can open there. */
-    try {
-      if (sessionStorage.getItem("place")) {
-        var wait = document.createElement("link");
-        wait.rel = "expect"; wait.blocking = "render"; wait.href = "#page-end";
-        document.head.appendChild(wait);
-      }
-    } catch (e) {}
-  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
   {{/* Same file name on every update (version in the query string), so a page the
        browser kept from before an update still finds its style sheet. */}}
   {{ $css := resources.Get "css/main.css" | minify }}
@@ -164,37 +150,6 @@
       follow();
     })();
   </script>
-  <script>
-    /* The other language opens at the same place: the section on screen and how far into it. */
-    (function () {
-      var root = document.documentElement;
-      function parts() { return [].slice.call(document.querySelectorAll("main > section")); }
-      try {
-        var saved = JSON.parse(sessionStorage.getItem("place") || "null");
-        sessionStorage.removeItem("place");
-        if (saved && saved.path === location.pathname && !location.hash) {
-          var there = parts()[saved.n];
-          if (there) {
-            var r = there.getBoundingClientRect();
-            window.scrollTo(0, r.top + window.scrollY + r.height * saved.at - saved.eye);
-          }
-        }
-      } catch (e) {}
-      document.addEventListener("click", function (e) {
-        var a = e.target.closest && e.target.closest("a.tool[hreflang]");
-        if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || window.scrollY < 80) return;
-        var eye = window.innerHeight * 0.35;
-        parts().some(function (s, n) {
-          var r = s.getBoundingClientRect();
-          if (r.bottom <= eye) return false;
-          try { sessionStorage.setItem("place", JSON.stringify({ path: new URL(a.href).pathname, n: n, at: Math.max(0, eye - r.top) / r.height, eye: eye })); } catch (err) {}
-          return true;
-        });
-      });
-      window.addEventListener("load", function () { setTimeout(function () { root.classList.add("ready"); }, 100); });
-    })();
-  </script>
-  <span id="page-end"></span>
   {{- with site.Params.goatcounter }}{{ if hugo.IsProduction }}
   {{/* Visit statistics with GoatCounter: no cookies, no personal data kept, so no
        consent banner is needed. Opening a PDF is counted too, under the file's path. */}}
