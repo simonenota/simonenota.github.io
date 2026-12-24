@@ -54,3 +54,4 @@ Ogni pagina ha titolo, descrizione, indirizzo canonico, versioni EN/IT collegate
 - **Titolo e descrizione** della pagina principale: `seo_title` e `description` in cima a `content/_index.en.md` e `content/_index.it.md`.
 - **Dati strutturati** (schema.org: sito, pagina profilo, persona): `layouts/_default/baseof.html`, con i valori presi da `[params]` in `hugo.toml`.
 - **Profili collegati** (`sameAs` in `hugo.toml`): gli indirizzi dei tuoi profili accademici. Dicono a Google che quei profili e questo sito sono la stessa persona. Aggiungi solo profili veri e pubblici.
+- **Una pagina per ogni articolo** (`content/papers/`): abstract pubblicato, riferimento completo e PDF, con i dati che legge Google Scholar. Per un articolo nuovo copia uno di quei file e cambia i valori: il nome del file, `url` e `pdf` devono corrispondere (`nome.en.md`, `/papers/nome.html`, `/papers/nome.pdf`). Il link «Abstract e riferimento» compare da solo nelle Pubblicazioni.
