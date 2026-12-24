@@ -5,7 +5,7 @@ description: Filosofo (PhD, Trinity College Dublin). Lavoro sulla possibilità e
   limiti dell'indagine metafisica, leggendo Kant e Wittgenstein alla luce dei
   dibattiti contemporanei.
 hero:
-  eyebrow: Filosofo · PhD, Trinity College Dublin
+  eyebrow: Filosofo · PhD, Trinity College Dublin · Postdoc, Istituto di Filosofia, Zagabria (2025–2026)
   title: Pensare al confine tra *metafisica* e filosofia trascendentale
   lead: Il mio lavoro porta una **prospettiva trascendentale** sui problemi della
     natura della realtà, della conoscenza, del linguaggio e della mente,

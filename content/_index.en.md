@@ -5,7 +5,7 @@ description: Philosopher (PhD, Trinity College Dublin). I work on the possibilit
   and limits of metaphysical inquiry, reading Kant and Wittgenstein against
   contemporary debates.
 hero:
-  eyebrow: Philosopher · PhD, Trinity College Dublin
+  eyebrow: Philosopher · PhD, Trinity College Dublin · Postdoc, Institute of Philosophy, Zagreb (2025–2026)
   title: Thinking at the edge of *metaphysics* and transcendental philosophy
   lead: My work brings a **transcendental perspective** to problems about the
     nature of reality, knowledge, language and mind, reading Kant and
