@@ -645,15 +645,18 @@ section.block::before {
 .paper-keys { margin: 20px 0 0; color: var(--muted); }
 .paper-actions { margin: 30px 0 0; }
 .abstract-link { color: rgb(246 238 223 / .92); text-underline-offset: 4px; }
-/* Behind it, the blurred colours of its picture, as through steamed-up glass: the steam is
-   thickest where the text is, thinner towards the edges. */
-.steam { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--day) center / cover no-repeat; }
-:root[data-theme="dark"] .steam { background-image: var(--night); }
-.steam::after { content: ""; position: absolute; inset: 0; --s: var(--bg);
-  background:
-    radial-gradient(60% 45% at 12% 8%, color-mix(in srgb, var(--s) 30%, transparent), transparent),
-    radial-gradient(50% 40% at 90% 85%, color-mix(in srgb, var(--s) 25%, transparent), transparent),
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--s) 62%, transparent) 26%, color-mix(in srgb, var(--s) 62%, transparent) 74%, transparent),
-    color-mix(in srgb, var(--s) 42%, transparent); }
-@media (max-width: 900px) { .steam::after { background: color-mix(in srgb, var(--s) 70%, transparent); } }
+/* Behind it, its picture as through steamed-up glass: beside the text its figures can still
+   be made out; behind the text the steam is thick. */
+.steam { --far: var(--far-day); --near: var(--near-day); position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--far) center / cover no-repeat; }
+:root[data-theme="dark"] .steam { --far: var(--far-night); --near: var(--near-night); }
+.steam::before { content: ""; position: absolute; inset: 0; background: var(--near) center / cover no-repeat; }
+.steam::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 66%, transparent); }
+@media (min-width: 1000px) {
+  .paper-page .wrap { max-width: 1240px; }
+  .paper-page .wrap > * { max-width: min(660px, 54%); }
+  .steam::before { left: 44%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
+  .steam::after { background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 76%, transparent) 46%, color-mix(in srgb, var(--bg) 22%, transparent) 68%); }
+}
 .steam ~ main .paper-ref, .steam ~ main .paper-keys, .steam ~ main .back, .steam ~ footer { color: var(--ink); }
+.steam ~ footer { background: color-mix(in srgb, var(--bg) 80%, transparent); }
