@@ -88,7 +88,8 @@
         <div class="body">
           {{ with .question }}<p class="question">{{ . }}</p>{{ end }}
           {{ $.RenderString (dict "display" "block") .text }}
-          {{ if .link_url }}<a class="link-line" href="{{ .link_url }}" target="_blank" rel="noopener">{{ .link_label }}</a>{{ end }}
+          {{ if .link_url }}<a class="link-line" href="{{ .link_url }}" target="_blank" rel="noopener">{{ .link_label }}</a>
+            {{- $name := replaceRE `^/?papers/(.+)\.pdf$` "$1" .link_url }}{{ if fileExists (printf "content/papers/%s.en.md" $name) }} <a class="link-line" href="{{ printf "/papers/%s.html" $name | relURL }}">{{ i18n "abstract" }}</a>{{ end }}{{ end }}
         </div>
       </article>
       {{ end }}
@@ -132,6 +133,11 @@
               <a class="cover" href="{{ . }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="{{ $cover | relURL }}" alt="" width="400" height="560" loading="lazy"></a>
               {{- end }}
               <a class="btn primary pdf" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "read_pdf" }}</a>
+              {{- /* The article's own page, when it has one (content/papers/). */}}
+              {{- $name := replaceRE `^/?papers/(.+)\.pdf$` "$1" . }}
+              {{- if fileExists (printf "content/papers/%s.en.md" $name) }}
+              <a class="abstract-link" href="{{ printf "/papers/%s.html" $name | relURL }}">{{ i18n "abstract" }}</a>
+              {{- end }}
             </div>
             {{- end }}
           </article>

@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   {{- $title := site.Title }}
-  {{- if .IsHome }}{{ with .Params.seo_title }}{{ $title = . }}{{ end }}{{ else }}{{ $title = printf "%s · %s" .Title site.Title }}{{ end }}
+  {{- if .IsHome }}{{ with .Params.seo_title }}{{ $title = . }}{{ end }}{{ else }}{{ $title = printf "%s · %s" (.Title | markdownify | plainify | htmlUnescape) site.Title }}{{ end }}
+  {{- $description := .Params.description | default (.Plain | htmlUnescape | truncate 155) }}
   <title>{{ $title }}</title>
-  <meta name="description" content="{{ .Params.description }}">
+  <meta name="description" content="{{ $description }}">
   <meta name="author" content="{{ site.Params.author }}">
   {{/* Ownership check for Google Search Console. */}}
   <meta name="google-site-verification" content="baxv03hM65N6aJLa7b2Yw6c6Q7PSwqmtB0YwLXPndT0">
@@ -21,7 +22,7 @@
   <meta property="og:url" content="{{ .Permalink }}">
   <meta property="og:site_name" content="{{ site.Title }}">
   <meta property="og:title" content="{{ $title }}">
-  <meta property="og:description" content="{{ .Params.description }}">
+  <meta property="og:description" content="{{ $description }}">
   <meta property="og:locale" content="{{ if eq site.Language.Lang "it" }}it_IT{{ else }}en_GB{{ end }}">
   <meta property="og:image" content="{{ "images/simone.jpg" | absURL }}">
   <meta property="og:image:alt" content="{{ site.Params.author }}">
@@ -68,6 +69,7 @@
   {{- $graph := dict "@context" "https://schema.org" "@graph" (slice $website $profile $person) }}
   <script type="application/ld+json">{{ $graph | jsonify | safeJS }}</script>
   {{- end }}
+  {{- block "head" . }}{{ end }}
   {{/* Light by day, dark by night, from the local sunrise and sunset; set before the page
        paints, so it blocks for a moment (a small file, kept by the browser). */}}
   {{ $sun := resources.Get "js/sun-theme.js" }}{{/* not minified: /statistiche/ loads it by this name */}}

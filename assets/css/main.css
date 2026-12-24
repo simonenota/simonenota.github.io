@@ -634,3 +634,14 @@ section.block::before {
 .sobrio .stage .pub h3 { font-size: clamp(1.75rem, 2.8vw, 2.5rem); font-weight: 500; }
 .sobrio .owl-text h2 { font-size: clamp(2.3rem, 4.4vw, 3.2rem); font-weight: 500; }
 .sobrio .quote { font-size: 1.55rem; }
+
+/* A paper's own page (/papers/<name>.html): reference, abstract, PDF. */
+.paper-page .wrap { max-width: 800px; }
+.paper-page h1 { margin: 22px 0 0; font-size: clamp(2rem, 4.4vw, 3rem); line-height: 1.12; font-weight: 600; text-wrap: balance; }
+.paper-page h2 { margin: 36px 0 0; font-size: 1.5rem; font-weight: 600; }
+.paper-by { margin: 18px 0 0; font-size: 1.15rem; }
+.paper-ref { margin: 4px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.paper-abstract p { margin: 12px 0 0; font-size: 1.12rem; line-height: 1.6; }
+.paper-keys { margin: 20px 0 0; color: var(--muted); }
+.paper-actions { margin: 30px 0 0; }
+.abstract-link { color: rgb(246 238 223 / .92); text-underline-offset: 4px; }

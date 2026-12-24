@@ -1,0 +1,51 @@
+{{- /* One page for each paper: published abstract, full reference and PDF. Google Scholar
+       reads one paper per address, from the "citation_" tags below, and wants the PDF
+       in the same folder as the page: hence /papers/<name>.html next to /papers/<name>.pdf. */ -}}
+{{ define "head" }}
+{{- $p := .Params }}
+{{- $title := .Title | markdownify | plainify | htmlUnescape }}
+  <meta name="citation_title" content="{{ $title }}">
+  <meta name="citation_author" content="{{ site.Params.familyName }}, {{ site.Params.givenName }}">
+  <meta name="citation_publication_date" content="{{ $p.year }}">
+  {{- with $p.journal }}
+  <meta name="citation_journal_title" content="{{ . }}">{{ end }}
+  {{- with $p.institution }}
+  <meta name="citation_dissertation_institution" content="{{ . }}">{{ end }}
+  {{- with $p.volume }}
+  <meta name="citation_volume" content="{{ . }}">{{ end }}
+  {{- with $p.issue }}
+  <meta name="citation_issue" content="{{ . }}">{{ end }}
+  {{- with $p.first_page }}
+  <meta name="citation_firstpage" content="{{ . }}">{{ end }}
+  {{- with $p.last_page }}
+  <meta name="citation_lastpage" content="{{ . }}">{{ end }}
+  {{- with $p.doi }}
+  <meta name="citation_doi" content="{{ . }}">{{ end }}
+  <meta name="citation_language" content="en">
+  <meta name="citation_pdf_url" content="{{ $p.pdf | absURL }}">
+{{- end }}
+{{ define "main" }}
+{{- $p := .Params }}
+<main id="top">
+  <span id="content"></span>
+  <section class="block paper-page">
+    <div class="wrap">
+      <a class="back" href="{{ site.Home.RelPermalink }}#{{ if $p.journal }}publications{{ else }}research{{ end }}">← {{ if $p.journal }}{{ i18n "nav_publications" }}{{ else }}{{ i18n "nav_research" }}{{ end }}</a>
+      <h1>{{ .Title | markdownify }}</h1>
+      <p class="paper-by">{{ site.Params.author }}</p>
+      <p class="paper-ref">
+        {{- with $p.journal }}<i>{{ . }}</i>{{ with $p.volume }} {{ . }}{{ end }}{{ with $p.issue }} ({{ . }}){{ end }}, {{ $p.year }}{{ with $p.first_page }}, pp. {{ . }}–{{ $p.last_page }}{{ end }}{{ end -}}
+        {{- with $p.institution }}PhD dissertation, {{ . }}, {{ $p.year }}{{ end -}}
+        {{- with $p.doi }} · <a href="https://doi.org/{{ . }}" rel="noopener">doi.org/{{ . }}</a>{{ end -}}
+        {{- with $p.award }} · {{ . }}{{ end -}}
+      </p>
+      <h2>Abstract</h2>
+      <div class="paper-abstract">{{ .Content }}</div>
+      {{- with $p.keywords }}
+      <p class="paper-keys"><b>Keywords:</b> {{ delimit . ", " }}</p>
+      {{- end }}
+      <p class="paper-actions"><a class="btn primary" href="{{ $p.pdf | relURL }}">{{ i18n "read_pdf" }}</a></p>
+    </div>
+  </section>
+</main>
+{{ end }}
