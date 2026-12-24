@@ -1,10 +1,11 @@
 ---
 title: Simone Nota
 seo_title: Simone Nota | Philosopher – Kant, Wittgenstein, Metaphysics
-description: Philosopher working on transcendental philosophy, metaphysics, Kant
-  and Wittgenstein.
+description: Philosopher (PhD, Trinity College Dublin). I work on the possibility
+  and limits of metaphysical inquiry, reading Kant and Wittgenstein against
+  contemporary debates.
 hero:
-  eyebrow: Postdoctoral Fellow · Institute of Philosophy, Zagreb
+  eyebrow: Philosopher · PhD, Trinity College Dublin · Postdoc, Institute of Philosophy, Zagreb (2025–2026)
   title: Thinking at the edge of *metaphysics* and transcendental philosophy
   lead: My work brings a **transcendental perspective** to problems about the
     nature of reality, knowledge, language and mind, reading Kant and

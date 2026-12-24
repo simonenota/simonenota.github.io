@@ -645,3 +645,29 @@ section.block::before {
 .paper-keys { margin: 20px 0 0; color: var(--muted); }
 .paper-actions { margin: 30px 0 0; }
 .abstract-link { color: rgb(246 238 223 / .92); text-underline-offset: 4px; }
+/* Behind it, the blurred colours of its picture, as through steamed-up glass: the steam is
+   thickest where the text is, thinner towards the edges. The top bar carries the same glass,
+   in the same place (both start at the top of the window and are as tall as it), so the bar
+   does not show as a band, and the text still disappears under it. */
+.steam, .steam ~ header.site::before { pointer-events: none; height: 100vh; height: 100lvh;
+  --s: var(--bg); --pic: var(--day); background:
+    radial-gradient(60% 45% at 12% 8%, color-mix(in srgb, var(--s) 30%, transparent), transparent),
+    radial-gradient(50% 40% at 90% 85%, color-mix(in srgb, var(--s) 25%, transparent), transparent),
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--s) 62%, transparent) 26%, color-mix(in srgb, var(--s) 62%, transparent) 74%, transparent),
+    linear-gradient(color-mix(in srgb, var(--s) 42%, transparent), color-mix(in srgb, var(--s) 42%, transparent)),
+    var(--pic) center / cover no-repeat var(--bg); }
+:root[data-theme="dark"] .steam, :root[data-theme="dark"] .steam ~ header.site::before { --pic: var(--night); }
+@media (max-width: 900px) {
+  .steam, .steam ~ header.site::before { background:
+    linear-gradient(color-mix(in srgb, var(--s) 70%, transparent), color-mix(in srgb, var(--s) 70%, transparent)),
+    var(--pic) center / cover no-repeat var(--bg); }
+}
+.steam { position: fixed; inset: 0 0 auto; z-index: -1; }
+.steam ~ header.site { top: 0; padding-top: env(safe-area-inset-top, 0px); overflow: hidden; border: 0; background: none; backdrop-filter: none;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 10px), transparent); mask-image: linear-gradient(#000 calc(100% - 10px), transparent); }
+.steam ~ header.site::before { content: ""; position: absolute; inset: 0 0 auto; z-index: -1; }
+.steam ~ header.site nav.main a { color: var(--ink); }
+.steam ~ header.site .tool { background: color-mix(in srgb, var(--surface) 45%, transparent); border-color: color-mix(in srgb, var(--ink) 22%, transparent); }
+.steam ~ main section.block::before { display: none; }
+.steam ~ main .paper-ref, .steam ~ main .paper-keys, .steam ~ main .back, .steam ~ footer { color: var(--ink); }
+.steam ~ footer { border-color: color-mix(in srgb, var(--ink) 16%, transparent); }
