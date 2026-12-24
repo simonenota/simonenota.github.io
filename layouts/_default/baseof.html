@@ -88,6 +88,7 @@
   <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
 </head>
 <body>
+  {{- block "backdrop" . }}{{ end }}
   <a class="skip" href="#content">{{ i18n "skip" }}</a>
   {{ partial "header.html" . }}
   {{ block "main" . }}{{ end }}

@@ -645,3 +645,15 @@ section.block::before {
 .paper-keys { margin: 20px 0 0; color: var(--muted); }
 .paper-actions { margin: 30px 0 0; }
 .abstract-link { color: rgb(246 238 223 / .92); text-underline-offset: 4px; }
+/* Behind it, the blurred colours of its picture, as through steamed-up glass: the steam is
+   thickest where the text is, thinner towards the edges. */
+.steam { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--day) center / cover no-repeat; }
+:root[data-theme="dark"] .steam { background-image: var(--night); }
+.steam::after { content: ""; position: absolute; inset: 0; --s: var(--bg);
+  background:
+    radial-gradient(60% 45% at 12% 8%, color-mix(in srgb, var(--s) 30%, transparent), transparent),
+    radial-gradient(50% 40% at 90% 85%, color-mix(in srgb, var(--s) 25%, transparent), transparent),
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--s) 62%, transparent) 26%, color-mix(in srgb, var(--s) 62%, transparent) 74%, transparent),
+    color-mix(in srgb, var(--s) 42%, transparent); }
+@media (max-width: 900px) { .steam::after { background: color-mix(in srgb, var(--s) 70%, transparent); } }
+.steam ~ main .paper-ref, .steam ~ main .paper-keys, .steam ~ main .back, .steam ~ footer { color: var(--ink); }
