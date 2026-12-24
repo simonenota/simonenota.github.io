@@ -28,7 +28,7 @@ enableRobotsTXT = true
   # Leave empty ("") to turn the counting off.
   goatcounter = "simonenota"
   # Used by search engines (structured data about you). Edit freely.
-  jobTitle = "Postdoctoral Researcher in Philosophy"
+  jobTitle = "Philosopher"
   email = "snota@tcd.ie"
   affiliation = "Institute of Philosophy, Zagreb"
   affiliationURL = "https://www.ifzg.hr"

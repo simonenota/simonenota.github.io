@@ -1,10 +1,11 @@
 ---
 title: Simone Nota
 seo_title: Simone Nota | Filosofo – Kant, Wittgenstein, metafisica
-description: Simone Nota, filosofo. Ricerca sulla filosofia trascendentale, la
-  metafisica, Kant e Wittgenstein.
+description: Filosofo (PhD, Trinity College Dublin). Lavoro sulla possibilità e i
+  limiti dell'indagine metafisica, leggendo Kant e Wittgenstein alla luce dei
+  dibattiti contemporanei.
 hero:
-  eyebrow: Assegnista postdoc · Istituto di Filosofia, Zagabria
+  eyebrow: Filosofo · PhD, Trinity College Dublin
   title: Pensare al confine tra *metafisica* e filosofia trascendentale
   lead: Il mio lavoro porta una **prospettiva trascendentale** sui problemi della
     natura della realtà, della conoscenza, del linguaggio e della mente,

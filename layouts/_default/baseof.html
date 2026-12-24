@@ -46,7 +46,6 @@
       "jobTitle" $p.jobTitle
       "description" .Params.description
       "affiliation" (dict "@type" "Organization" "name" $p.affiliation "url" $p.affiliationURL)
-      "worksFor" (dict "@type" "Organization" "name" $p.affiliation "url" $p.affiliationURL)
       "knowsAbout" .Params.hero.areas
       "sameAs" $p.sameAs }}
   {{- $alumni := slice }}{{ range $p.alumniOf }}{{ $alumni = $alumni | append (dict "@type" "CollegeOrUniversity" "name" .) }}{{ end }}
