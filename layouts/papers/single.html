@@ -25,23 +25,20 @@
   <meta name="citation_pdf_url" content="{{ $p.pdf | absURL }}">
 {{- end }}
 {{ define "backdrop" }}
-{{- /* The article's picture, as through steamed-up glass: out of focus, but its figures can
-       still be made out. The picture is the one set in data/publications.yaml (for the
-       thesis, the one of its research line); it is blurred here, when the site is built,
-       to a few KB, so scrolling stays light. */}}
+{{- /* The colours of the article's picture, as through steamed-up glass. The picture is the
+       one set in data/publications.yaml (for the thesis, the one of its research line);
+       it is blurred here, when the site is built, to about 2 KB, so scrolling stays light. */}}
 {{- $pdf := .Params.pdf }}{{ $img := "" }}
 {{- range site.Data.publications.articles }}{{ if eq .pdf $pdf }}{{ $img = .image }}{{ end }}{{ end }}
 {{- if not $img }}{{ range site.Home.Params.research.strands }}{{ if eq .link_url $pdf }}{{ $img = .image }}{{ end }}{{ end }}{{ end }}
 {{- with $img }}{{ $file := printf "static%s" . }}{{ if fileExists $file }}
-{{- $src := resources.FromString (printf "steam/%s" (path.Base $file)) (readFile $file) }}
-{{- /* From a wide strip, the part on the right, where the thesis picture has its figure. */}}
-{{- if gt $src.Width (mul $src.Height 3) }}{{ $src = $src.Crop (printf "%dx%d Right q95" (int (mul $src.Width 0.54)) $src.Height) }}{{ end }}
-{{- $far := $src.Fill "240x160 jpg q95" }}
-{{- $near := $src.Fill "640x640 jpg q95 Center" }}
+{{- $pic := resources.FromString (printf "steam/%s" (path.Base $file)) (readFile $file) }}
+{{- $pic = ($pic.Fill "240x160 jpg q85").Filter (images.GaussianBlur 9) }}
 {{- /* Lighter and more vivid by day, or dark pictures would turn the ivory page grey. */}}
-{{- $day := slice (images.Gamma 2.1) (images.Saturation 50) }}
-{{- $night := slice (images.Gamma 1.25) (images.Saturation 50) }}
-  <div class="steam" aria-hidden="true" style="--far-day: url('{{ ($far.Filter (images.GaussianBlur 9) $day).RelPermalink }}'); --far-night: url('{{ ($far.Filter (images.GaussianBlur 9) $night).RelPermalink }}'); --near-day: url('{{ ($near.Filter (images.GaussianBlur 5) $day).RelPermalink }}'); --near-night: url('{{ ($near.Filter (images.GaussianBlur 5) $night).RelPermalink }}')"></div>
+{{- $day := $pic.Filter (images.Gamma 2.1) (images.Saturation 65) }}
+{{- $night := $pic.Filter (images.Gamma 1.25) (images.Saturation 50) }}
+  <style>:root { --day: url("{{ $day.RelPermalink }}"); --night: url("{{ $night.RelPermalink }}"); }</style>
+  <div class="steam" aria-hidden="true"></div>
 {{- end }}{{ end }}
 {{ end }}
 {{ define "main" }}
